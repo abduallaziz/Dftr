@@ -148,7 +148,8 @@ export interface MonthLine { amount: number; count: number; total: number; note_
 export interface MonthCategory { category_id: string; count: number; total: number; lines: MonthLine[] }
 export interface MonthSection { total: number; count: number; categories: MonthCategory[] }
 export interface MonthReport {
-  month: string;
+  from: string;
+  to: string;
   income: { cash: number; mada: number; visa: number; mastercard: number; network: number; total: number };
   cash_expenses: MonthSection;
   card_expenses: MonthSection;

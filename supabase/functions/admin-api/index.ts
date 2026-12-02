@@ -207,8 +207,13 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
       case "month_report": {
         // Owner's month-end report: income by method, expenses grouped as "amount x count", cash net.
-        const range = monthRange(body.month);
-        if (!range) return errorResponse(req, "invalid_date", 400);
+        // A month ("2026-12") or any day / range (from, to): day, month and year views share this report.
+        let range = monthRange(body.month);
+        if (!range) {
+          const r = parseRange(body);
+          if (!r.ok) return errorResponse(req, r.error, 400);
+          range = r.value;
+        }
         const [days, cats, tot] = await Promise.all([
           db.from("daily_reports").select("report_date, free_large, free_small, employee_total_cars, cash, mada, visa, mastercard").gte("report_date", range.from).lte("report_date", range.to),
           db.from("expense_categories").select("id").order("sort_order"),
@@ -226,7 +231,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
           rows.push(...(data ?? []));
           if ((data?.length ?? 0) < 1000) break;
         }
-        return json(req, { month: body.month, ...buildMonthReport(days.data ?? [], rows as never, (cats.data ?? []).map((c: { id: string }) => c.id), Object.fromEntries((tot.data ?? []).map((t: { report_date: string; total_cars: number }) => [t.report_date, t.total_cars]))) });
+        return json(req, { from: range.from, to: range.to, ...buildMonthReport(days.data ?? [], rows as never, (cats.data ?? []).map((c: { id: string }) => c.id), Object.fromEntries((tot.data ?? []).map((t: { report_date: string; total_cars: number }) => [t.report_date, t.total_cars]))) });
       }
 
       case "counts": {

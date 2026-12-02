@@ -43,6 +43,6 @@ export const adminApi = {
   setPaymentsVisible: (t: string, value: boolean) => call<{ ok: true }>(t, { action: "set_setting", key: "show_payments_to_accountant", value }),
   setCutoffHour: (t: string, value: number) => call<{ ok: true }>(t, { action: "set_setting", key: "day_cutoff_hour", value }),
   translatePending: (t: string) => call<{ provider: "claude" | "free"; tried: number; completed: number; remaining: number }>(t, { action: "translate_pending" }),
-  monthReport: (t: string, month: string) => call<MonthReport>(t, { action: "month_report", month }),
+  periodReport: (t: string, from: string, to: string) => call<MonthReport>(t, { action: "month_report", from, to }),
   audit: (t: string) => call<{ entries: AuditEntry[] }>(t, { action: "audit" }),
 };
