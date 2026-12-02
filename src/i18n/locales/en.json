@@ -276,10 +276,8 @@
   "monthly.cash": "Cash",
   "monthly.network": "Card network",
   "monthly.incomeTotal": "Total income",
-  "monthly.expenses": "Expenses",
   "monthly.expensesTotal": "Total expenses",
   "monthly.netCash": "Net cash",
-  "monthly.netHint": "Cash income minus expenses paid in cash",
   "monthly.empty": "No data in this month.",
   "monthly.print": "Print",
   "monthly.prev": "Previous month",
@@ -293,5 +291,16 @@
   "monthly.carsNet": "Net monthly cars",
   "monthly.cashExpenses": "Cash expenses",
   "monthly.cardExpenses": "Card expenses",
-  "monthly.sectionTotal": "Total"
+  "monthly.sectionTotal": "Total",
+  "monthly.cashAccount": "Cash account",
+  "monthly.cardAccount": "Card network account",
+  "monthly.cashIncome": "Total cash",
+  "monthly.cardIncome": "Total card network",
+  "monthly.expenseDetails": "Expense details",
+  "monthly.noExpenses": "No expenses recorded",
+  "monthly.netCashAcc": "Net cash",
+  "monthly.netCardAcc": "Net card network",
+  "monthly.freeTotal": "Total free washes",
+  "monthly.overallNet": "Overall net",
+  "monthly.formula": "Total income − total expenses"
 }

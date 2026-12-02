@@ -276,10 +276,8 @@
   "monthly.cash": "নগদ",
   "monthly.network": "কার্ড নেটওয়ার্ক",
   "monthly.incomeTotal": "মোট আয়",
-  "monthly.expenses": "খরচ",
   "monthly.expensesTotal": "মোট খরচ",
   "monthly.netCash": "নিট নগদ",
-  "monthly.netHint": "নগদ আয় বিয়োগ নগদে দেওয়া খরচ",
   "monthly.empty": "এই মাসে কোনো তথ্য নেই।",
   "monthly.print": "প্রিন্ট",
   "monthly.prev": "আগের মাস",
@@ -293,5 +291,16 @@
   "monthly.carsNet": "মাসের নিট গাড়ি",
   "monthly.cashExpenses": "নগদ খরচ",
   "monthly.cardExpenses": "কার্ড খরচ",
-  "monthly.sectionTotal": "মোট"
+  "monthly.sectionTotal": "মোট",
+  "monthly.cashAccount": "নগদ হিসাব",
+  "monthly.cardAccount": "কার্ড নেটওয়ার্ক হিসাব",
+  "monthly.cashIncome": "মোট নগদ",
+  "monthly.cardIncome": "মোট কার্ড নেটওয়ার্ক",
+  "monthly.expenseDetails": "খরচের বিবরণ",
+  "monthly.noExpenses": "কোনো খরচ নেই",
+  "monthly.netCashAcc": "নিট নগদ",
+  "monthly.netCardAcc": "নিট কার্ড নেটওয়ার্ক",
+  "monthly.freeTotal": "মোট ফ্রি ওয়াশ",
+  "monthly.overallNet": "সর্বমোট নিট",
+  "monthly.formula": "মোট আয় − মোট খরচ"
 }

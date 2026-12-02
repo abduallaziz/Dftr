@@ -276,10 +276,8 @@
   "monthly.cash": "نقدي",
   "monthly.network": "الشبكة",
   "monthly.incomeTotal": "إجمالي الدخل",
-  "monthly.expenses": "المصروفات",
   "monthly.expensesTotal": "مجموع المصروفات",
   "monthly.netCash": "صافي الكاش",
-  "monthly.netHint": "الدخل النقدي ناقص المصروفات المدفوعة نقدًا",
   "monthly.empty": "لا توجد بيانات في هذا الشهر.",
   "monthly.print": "طباعة",
   "monthly.prev": "الشهر السابق",
@@ -293,5 +291,16 @@
   "monthly.carsNet": "صافي مجموع السيارات الشهري",
   "monthly.cashExpenses": "المصروفات النقدية",
   "monthly.cardExpenses": "مصروفات البطاقة",
-  "monthly.sectionTotal": "المجموع"
+  "monthly.sectionTotal": "المجموع",
+  "monthly.cashAccount": "الحساب النقدي",
+  "monthly.cardAccount": "حساب الشبكة (البطاقة)",
+  "monthly.cashIncome": "إجمالي الكاش",
+  "monthly.cardIncome": "إجمالي الشبكة",
+  "monthly.expenseDetails": "تفاصيل المصروفات",
+  "monthly.noExpenses": "لا توجد مصروفات مسجلة",
+  "monthly.netCashAcc": "صافي الكاش",
+  "monthly.netCardAcc": "صافي الشبكة",
+  "monthly.freeTotal": "إجمالي السيارات المجاني",
+  "monthly.overallNet": "الصافي الإجمالي",
+  "monthly.formula": "إجمالي الدخل − إجمالي المصروفات"
 }
