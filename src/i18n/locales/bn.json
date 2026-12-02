@@ -302,5 +302,8 @@
   "monthly.netCardAcc": "নিট কার্ড নেটওয়ার্ক",
   "monthly.freeTotal": "মোট ফ্রি ওয়াশ",
   "monthly.overallNet": "সর্বমোট নিট",
-  "monthly.formula": "মোট আয় − মোট খরচ"
+  "monthly.formula": "মোট আয় − মোট খরচ",
+  "monthly.settlement": "হিসাব নিষ্পত্তি",
+  "monthly.cashAtWork": "ব্যবসায় নগদ",
+  "monthly.cardAvailable": "কার্ডে প্রাপ্য"
 }

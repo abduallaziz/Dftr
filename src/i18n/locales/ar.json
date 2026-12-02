@@ -302,5 +302,8 @@
   "monthly.netCardAcc": "صافي الشبكة",
   "monthly.freeTotal": "إجمالي السيارات المجاني",
   "monthly.overallNet": "الصافي الإجمالي",
-  "monthly.formula": "إجمالي الدخل − إجمالي المصروفات"
+  "monthly.formula": "إجمالي الدخل − إجمالي المصروفات",
+  "monthly.settlement": "تسوية الحسابات",
+  "monthly.cashAtWork": "الكاش لدى العمل",
+  "monthly.cardAvailable": "المتوفر بالبطاقة"
 }

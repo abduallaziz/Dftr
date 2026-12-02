@@ -302,5 +302,8 @@
   "monthly.netCardAcc": "Net card network",
   "monthly.freeTotal": "Total free washes",
   "monthly.overallNet": "Overall net",
-  "monthly.formula": "Total income − total expenses"
+  "monthly.formula": "Total income − total expenses",
+  "monthly.settlement": "Account settlement",
+  "monthly.cashAtWork": "Cash at the business",
+  "monthly.cardAvailable": "Available on card"
 }
