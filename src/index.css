@@ -6,3 +6,14 @@ html, body, #root { min-height: 100%; }
 body { @apply bg-slate-50 text-ink antialiased; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, "Noto Sans Arabic", "Noto Sans Bengali", Arial, sans-serif; }
 input[type="number"]::-webkit-inner-spin-button { display: none; }
 :focus-visible { outline: 3px solid #0e8a96; outline-offset: 2px; }
+
+/* Financial report: Inter for Latin digits and text, Cairo for Arabic, Noto Sans Bengali for Bengali (per glyph fallback). */
+.fin { font-family: "Inter", "Cairo", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; font-variant-numeric: tabular-nums; }
+
+@media print {
+  @page { size: A4; margin: 12mm; }
+  html, body { background: #fff !important; }
+  .no-print { display: none !important; }
+  .print-keep { break-inside: avoid; page-break-inside: avoid; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

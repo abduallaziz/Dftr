@@ -323,7 +323,7 @@ export function parseCategory(body: Record<string, unknown>): Result<CategoryInp
   };
 }
 
-export const SETTING_KEYS = ["show_payments_to_accountant", "day_cutoff_hour"] as const;
+export const SETTING_KEYS = ["show_payments_to_accountant", "day_cutoff_hour", "opening_cash", "opening_card"] as const;
 
 /** show_payments_to_accountant: boolean. day_cutoff_hour: integer 0-12 (hour of the day, Asia/Riyadh, when a new business day starts). */
 export function parseSetting(body: Record<string, unknown>): Result<{ key: string; value: boolean | number }> {
@@ -333,6 +333,61 @@ export function parseSetting(body: Record<string, unknown>): Result<{ key: strin
     if (typeof v !== "number" || !Number.isInteger(v) || v < 0 || v > 12) return fail("invalid_request");
     return { ok: true, value: { key: body.key, value: v } };
   }
+  if (body.key === "opening_cash" || body.key === "opening_card") {
+    const m = parseMoney(body.value, { allowZero: true });
+    return m.ok ? { ok: true, value: { key: body.key, value: m.value } } : fail("invalid_request");
+  }
   if (typeof body.value !== "boolean") return fail("invalid_request");
   return { ok: true, value: { key: body.key, value: body.value } };
+}
+
+
+// ---------- Owner transfers ----------
+export interface TransferInput {
+  source: "cash" | "card";
+  amount: number;
+  at: string | null;
+  reference: string | null;
+  note: string | null;
+  client_key: string;
+}
+
+function optText(v: unknown, max: number): Result<string | null> {
+  if (v === undefined || v === null) return { ok: true, value: null };
+  if (typeof v !== "string") return fail("invalid_transfer");
+  const t = v.replace(/\s+/g, " ").trim();
+  if (t === "") return { ok: true, value: null };
+  return t.length > max ? fail("invalid_transfer") : { ok: true, value: t };
+}
+
+function optTime(v: unknown): Result<string | null> {
+  if (v === undefined || v === null || v === "") return { ok: true, value: null };
+  if (typeof v !== "string") return fail("invalid_transfer");
+  const ms = Date.parse(v);
+  if (Number.isNaN(ms) || ms > Date.now() + 86_400_000) return fail("invalid_transfer");
+  return { ok: true, value: new Date(ms).toISOString() };
+}
+
+export function parseTransfer(body: Record<string, unknown>): Result<TransferInput> {
+  if (body.source !== "cash" && body.source !== "card") return fail("invalid_transfer");
+  const amount = parseMoney(body.amount, { allowZero: false });
+  if (!amount.ok) return fail("invalid_transfer");
+  const at = optTime(body.at);
+  const reference = optText(body.reference, 60);
+  const note = optText(body.note, 200);
+  if (!at.ok || !reference.ok || !note.ok) return fail("invalid_transfer");
+  if (typeof body.client_key !== "string" || !UUID_RE.test(body.client_key)) return fail("invalid_client_key");
+  return { ok: true, value: { source: body.source, amount: amount.value, at: at.value, reference: reference.value, note: note.value, client_key: body.client_key } };
+}
+
+export interface TransferAllInput { at: string | null; reference: string | null; note: string | null; key_cash: string; key_card: string }
+
+export function parseTransferAll(body: Record<string, unknown>): Result<TransferAllInput> {
+  const at = optTime(body.at);
+  const reference = optText(body.reference, 60);
+  const note = optText(body.note, 200);
+  if (!at.ok || !reference.ok || !note.ok) return fail("invalid_transfer");
+  const { client_key_cash: a, client_key_card: b } = body;
+  if (typeof a !== "string" || typeof b !== "string" || !UUID_RE.test(a) || !UUID_RE.test(b)) return fail("invalid_client_key");
+  return { ok: true, value: { at: at.value, reference: reference.value, note: note.value, key_cash: a, key_card: b } };
 }

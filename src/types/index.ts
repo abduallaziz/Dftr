@@ -147,7 +147,15 @@ export interface AuditEntry {
 export interface MonthLine { amount: number; count: number; total: number; note_ar?: string | null; note_en?: string | null; note_bn?: string | null; note_src?: Lang | null }
 export interface MonthCategory { category_id: string; count: number; total: number; lines: MonthLine[] }
 export interface MonthSection { total: number; count: number; categories: MonthCategory[] }
+export interface OwnerTransfer { id: number; source: "cash" | "card"; amount: number | string; transferred_at: string; reference?: string | null; note?: string | null }
+export interface Settlement {
+  cash_balance: number; card_balance: number;
+  transferred_cash: number; transferred_card: number; transferred_total: number; remaining_total: number;
+  available_cash: number; available_card: number; opening_cash: number; opening_card: number;
+  transfers: OwnerTransfer[];
+}
 export interface MonthReport {
+  settlement: Settlement;
   from: string;
   to: string;
   income: { cash: number; mada: number; visa: number; mastercard: number; network: number; total: number };

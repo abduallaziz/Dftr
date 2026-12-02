@@ -6,7 +6,7 @@ import { buildMonthReport, monthRange } from "../_shared/monthly.ts";
 import { tokenMatches } from "../_shared/auth.ts";
 import { corsHeaders, errorResponse, json, readJson } from "../_shared/http.ts";
 import {
-  parseCategory, parseDate, parseRange, parseSetting, parseDayEdit, parseExpensePatch, parseId, parseList, parseNewExpense,
+  parseCategory, parseDate, parseTransfer, parseTransferAll, parseRange, parseSetting, parseDayEdit, parseExpensePatch, parseId, parseList, parseNewExpense,
 } from "../_shared/validation.ts";
 
 const EXP = "id, category_id, amount, report_date, created_at, payment_method, note_ar, note_en, note_bn, note_src";
@@ -231,7 +231,33 @@ Deno.serve(async (req: Request): Promise<Response> => {
           rows.push(...(data ?? []));
           if ((data?.length ?? 0) < 1000) break;
         }
-        return json(req, { from: range.from, to: range.to, ...buildMonthReport(days.data ?? [], rows as never, (cats.data ?? []).map((c: { id: string }) => c.id), Object.fromEntries((tot.data ?? []).map((t: { report_date: string; total_cars: number }) => [t.report_date, t.total_cars]))) });
+        // Settlement: book balances at the end of the period, transfers inside it, and what is available to transfer now.
+        const next = new Date(Date.parse(`${range.to}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+        const [balEnd, balNow, trs, opening] = await Promise.all([
+          db.rpc("account_balances", { p_upto: range.to > today ? today : range.to }),
+          db.rpc("account_balances", { p_upto: null }),
+          db.from("owner_transfers").select("id, source, amount, transferred_at, reference, note")
+            .gte("transferred_at", `${range.from}T00:00:00+03:00`).lt("transferred_at", `${next}T00:00:00+03:00`)
+            .order("transferred_at", { ascending: false }).limit(1000),
+          db.from("app_settings").select("key, value").in("key", ["opening_cash", "opening_card"]),
+        ]);
+        if (balEnd.error) throw balEnd.error;
+        if (balNow.error) throw balNow.error;
+        if (trs.error) throw trs.error;
+        if (opening.error) throw opening.error;
+        const list = (trs.data ?? []) as { id: number; source: "cash" | "card"; amount: number | string }[];
+        const sumOf = (src: "cash" | "card") => Math.round(list.filter((x) => x.source === src).reduce((a, x) => a + Number(x.amount), 0) * 100) / 100;
+        const op = Object.fromEntries((opening.data ?? []).map((r: { key: string; value: unknown }) => [r.key, Number(r.value) || 0]));
+        const settlement = {
+          cash_balance: Number(balEnd.data.cash), card_balance: Number(balEnd.data.card),
+          transferred_cash: sumOf("cash"), transferred_card: sumOf("card"),
+          transferred_total: Math.round((sumOf("cash") + sumOf("card")) * 100) / 100,
+          remaining_total: Math.round((Number(balEnd.data.cash) + Number(balEnd.data.card)) * 100) / 100,
+          available_cash: Number(balNow.data.cash), available_card: Number(balNow.data.card),
+          opening_cash: op.opening_cash ?? 0, opening_card: op.opening_card ?? 0,
+          transfers: list.slice(0, 50),
+        };
+        return json(req, { from: range.from, to: range.to, settlement, ...buildMonthReport(days.data ?? [], rows as never, (cats.data ?? []).map((c: { id: string }) => c.id), Object.fromEntries((tot.data ?? []).map((t: { report_date: string; total_cars: number }) => [t.report_date, t.total_cars]))) });
       }
 
       case "counts": {
@@ -255,6 +281,42 @@ Deno.serve(async (req: Request): Promise<Response> => {
         return json(req, { rows });
       }
 
+      case "record_transfer": {
+        // Registers a transfer the owner already made. The balance check runs inside the database (serialized),
+        // so two parallel requests can never spend the same money twice.
+        const t = parseTransfer(body);
+        if (!t.ok) return errorResponse(req, t.error, 400);
+        const { data, error } = await db.rpc("record_transfer", {
+          p_source: t.value.source, p_amount: t.value.amount, p_at: t.value.at ?? new Date().toISOString(),
+          p_ref: t.value.reference, p_note: t.value.note, p_key: t.value.client_key,
+        });
+        if (error) throw error;
+        return json(req, data);
+      }
+
+      case "transfer_all": {
+        const t = parseTransferAll(body);
+        if (!t.ok) return errorResponse(req, t.error, 400);
+        const { data, error } = await db.rpc("record_transfer_all", {
+          p_at: t.value.at ?? new Date().toISOString(), p_ref: t.value.reference, p_note: t.value.note,
+          p_key_cash: t.value.key_cash, p_key_card: t.value.key_card,
+        });
+        if (error) throw error;
+        return json(req, { transfers: data });
+      }
+
+      case "delete_transfer": {
+        const id = parseId(body.id);
+        if (!id.ok) return errorResponse(req, id.error, 400);
+        const { data: before, error: e1 } = await db.from("owner_transfers").select("*").eq("id", id.value).maybeSingle();
+        if (e1) throw e1;
+        if (!before) return errorResponse(req, "not_found", 404);
+        await audit(db, "delete", "owner_transfers", String(id.value), before, null);
+        const { error } = await db.from("owner_transfers").delete().eq("id", id.value);
+        if (error) throw error;
+        return json(req, { ok: true });
+      }
+
       case "translate_pending": {
         // Retry the translation of items that still lack a language (service was down or not configured yet).
         const { data: rows, error } = await db.from("expenses").select("id, note_src, note_ar, note_en, note_bn")
@@ -276,6 +338,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         return json(req, {
           show_payments_to_accountant: map.show_payments_to_accountant !== false, day_cutoff_hour: cutoff, business_today: today,
           translation_provider: activeProvider(), pending_translations: await countPendingTranslations(db),
+          opening_cash: Number(map.opening_cash) || 0, opening_card: Number(map.opening_card) || 0,
         });
       }
 
@@ -301,7 +364,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
         return errorResponse(req, "unknown_action", 400);
     }
   } catch (e) {
-    console.error("admin-api error", e instanceof Error ? e.message : e);
+    const msg = e instanceof Error ? e.message : (e as { message?: string } | null)?.message ?? "";
+    console.error("admin-api error", msg || e);
+    if (msg.includes("insufficient_balance")) return errorResponse(req, "insufficient_balance", 409);
+    if (msg.includes("invalid_transfer")) return errorResponse(req, "invalid_transfer", 400);
     return errorResponse(req, "server_error", 500);
   }
 });

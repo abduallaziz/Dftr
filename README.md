@@ -132,3 +132,21 @@ tests/  (Vitest: date ranges incl. Riyadh boundaries, validation, locale parity)
 **Going live checklist:** database empty (no test data) · tokens generated and kept private · `ALLOWED_ORIGIN` equals the Pages domain · business-day cutoff set in the owner panel (Settings) · each person gets only their own link · employee adds the page to the phone's home screen.
 
 **Registration safety:** each expense registration has its own key, stored on the phone until its result is known, and stored once by the server. A lost reply never creates a duplicate; two genuine entries with the same category and amount are both saved.
+
+## Financial reports and owner transfers (migration 11)
+
+Owner panel → **Financial reports** (daily / monthly / yearly / custom range, print A4):
+income by method, cash and card-network accounts with their own expenses (`price × count = total`),
+cars (total, free large/small, net) and **settlement**:
+
+- Cash net = cash income − cash expenses. Card net = network income − card expenses. Overall net = income − expenses.
+- **Transfers to the owner are not expenses.** They never change income, expenses or the overall net; they only lower
+  the balance still held in their source account. Balance = opening balance + income − expenses − transfers (book balance,
+  computed from the records — not a confirmed bank balance). Opening balances are set in Settings (default 0).
+- `owner_transfers` table; `record_transfer` / `record_transfer_all` run in the database under an advisory lock
+  (no overspending under parallel requests), are idempotent by `client_key`, and write the audit log in the same transaction.
+  Deleting a transfer is allowed for the owner only and is audited.
+
+Deploy: `scripts/deploy-supabase.sh` (it asks before applying migration 11). Rollback: restore the previous `admin-api`
+and, if needed, `drop table public.owner_transfers cascade; drop function public.record_transfer_all, public.record_transfer, public._insert_transfer, public.account_balances;`
+(existing data is untouched; migration 11 only adds objects and two settings rows).
