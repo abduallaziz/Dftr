@@ -278,8 +278,6 @@
   "monthly.incomeTotal": "إجمالي الدخل",
   "monthly.expenses": "المصروفات",
   "monthly.expensesTotal": "مجموع المصروفات",
-  "monthly.paidCash": "مدفوع نقدًا",
-  "monthly.paidCard": "مدفوع ببطاقة",
   "monthly.netCash": "صافي الكاش",
   "monthly.netHint": "الدخل النقدي ناقص المصروفات المدفوعة نقدًا",
   "monthly.empty": "لا توجد بيانات في هذا الشهر.",
@@ -287,5 +285,13 @@
   "monthly.prev": "الشهر السابق",
   "monthly.next": "الشهر التالي",
   "monthly.days": "أيام مسجّلة",
-  "monthly.entries": "قيد مصروف"
+  "monthly.entries": "قيد مصروف",
+  "monthly.cars": "السيارات",
+  "monthly.carsTotal": "مجموع السيارات الشهري",
+  "monthly.freeLarge": "غسيل مجاني - سيارة كبيرة",
+  "monthly.freeSmall": "غسيل مجاني - سيارة صغيرة",
+  "monthly.carsNet": "صافي مجموع السيارات الشهري",
+  "monthly.cashExpenses": "المصروفات النقدية",
+  "monthly.cardExpenses": "مصروفات البطاقة",
+  "monthly.sectionTotal": "المجموع"
 }

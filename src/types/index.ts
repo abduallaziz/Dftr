@@ -146,10 +146,13 @@ export interface AuditEntry {
 /** Owner's month-end report. */
 export interface MonthLine { amount: number; count: number; total: number; note_ar?: string | null; note_en?: string | null; note_bn?: string | null; note_src?: Lang | null }
 export interface MonthCategory { category_id: string; count: number; total: number; lines: MonthLine[] }
+export interface MonthSection { total: number; count: number; categories: MonthCategory[] }
 export interface MonthReport {
   month: string;
   income: { cash: number; mada: number; visa: number; mastercard: number; network: number; total: number };
-  categories: MonthCategory[];
+  cash_expenses: MonthSection;
+  card_expenses: MonthSection;
+  cars: { total: number; free_large: number; free_small: number; net: number; days: number };
   expenses_total: number; expenses_cash: number; expenses_card: number;
   net_cash: number; days_with_report: number; entries: number;
 }

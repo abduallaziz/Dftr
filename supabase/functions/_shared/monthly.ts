@@ -1,6 +1,6 @@
 // Pure aggregation of the owner's monthly report (no I/O, unit-tested).
 
-export interface DailyRow { cash: number | string; mada: number | string; visa: number | string; mastercard: number | string }
+export interface DailyRow { report_date?: string; free_large?: number | null; free_small?: number | null; employee_total_cars?: number | null; cash: number | string; mada: number | string; visa: number | string; mastercard: number | string }
 export interface ExpenseRow {
   category_id: string;
   amount: number | string;
@@ -13,9 +13,13 @@ export interface MonthLine {
   note_ar?: string | null; note_en?: string | null; note_bn?: string | null; note_src?: string | null;
 }
 export interface MonthCategory { category_id: string; count: number; total: number; lines: MonthLine[] }
+export interface MonthSection { total: number; count: number; categories: MonthCategory[] }
+export interface MonthCars { total: number; free_large: number; free_small: number; net: number; days: number }
 export interface MonthReport {
   income: { cash: number; mada: number; visa: number; mastercard: number; network: number; total: number };
-  categories: MonthCategory[];
+  cash_expenses: MonthSection;
+  card_expenses: MonthSection;
+  cars: MonthCars;
   expenses_total: number;
   expenses_cash: number;
   expenses_card: number;
@@ -37,25 +41,19 @@ export function monthRange(month: unknown): { from: string; to: string } | null 
   return { from: `${month}-01`, to: `${month}-${String(last).padStart(2, "0")}` };
 }
 
-export function buildMonthReport(days: DailyRow[], expenses: ExpenseRow[], order: string[] = []): MonthReport {
-  const income = { cash: 0, mada: 0, visa: 0, mastercard: 0, network: 0, total: 0 };
-  for (const d of days) {
-    income.cash += num(d.cash); income.mada += num(d.mada); income.visa += num(d.visa); income.mastercard += num(d.mastercard);
-  }
-  income.network = income.mada + income.visa + income.mastercard;
-  income.total = income.cash + income.network;
-
+function section(list: ExpenseRow[], order: string[]): MonthSection {
   const cats = new Map<string, { count: number; total: number; lines: Map<string, MonthLine> }>();
-  let cash = 0, card = 0;
-  for (const e of expenses) {
+  let sum = 0;
+  for (const e of list) {
     const amount = num(e.amount);
-    if (e.payment_method === "card") card += amount; else cash += amount;
+    sum += amount;
     const c = cats.get(e.category_id) ?? { count: 0, total: 0, lines: new Map() };
     c.count++; c.total += amount;
-    // Same price (and, for "other", same item name) = one line "amount × count".
-    const name = e.category_id === "other" ? (e.note_src ? String(e[`note_${e.note_src}` as "note_ar"] ?? "").trim().toLowerCase() : "") : "";
+    // Same price (and, for "other", same item name) = one line "amount x count".
+    const other = e.category_id === "other";
+    const name = other && e.note_src ? String(e[`note_${e.note_src}` as "note_ar"] ?? "").trim().toLowerCase() : "";
     const key = `${name}|${amount.toFixed(2)}`;
-    const line = c.lines.get(key) ?? { amount: r2(amount), count: 0, total: 0, ...(name !== "" || e.category_id === "other" ? { note_ar: e.note_ar ?? null, note_en: e.note_en ?? null, note_bn: e.note_bn ?? null, note_src: e.note_src ?? null } : {}) };
+    const line = c.lines.get(key) ?? { amount: r2(amount), count: 0, total: 0, ...(other ? { note_ar: e.note_ar ?? null, note_en: e.note_en ?? null, note_bn: e.note_bn ?? null, note_src: e.note_src ?? null } : {}) };
     line.count++; line.total += amount;
     c.lines.set(key, line);
     cats.set(e.category_id, c);
@@ -67,10 +65,34 @@ export function buildMonthReport(days: DailyRow[], expenses: ExpenseRow[], order
       category_id, count: c.count, total: r2(c.total),
       lines: [...c.lines.values()].map((l) => ({ ...l, total: r2(l.total) })).sort((a, b) => b.total - a.total),
     }));
-  const total = cash + card;
+  return { total: r2(sum), count: list.length, categories };
+}
+
+/** `totals` = the accountant's final count per date; a day without it falls back to the employee's count. */
+export function buildMonthReport(days: DailyRow[], expenses: ExpenseRow[], order: string[] = [], totals: Record<string, number> = {}): MonthReport {
+  const income = { cash: 0, mada: 0, visa: 0, mastercard: 0, network: 0, total: 0 };
+  const cars = { total: 0, free_large: 0, free_small: 0, net: 0, days: 0 };
+  const seen = new Set<string>();
+  for (const d of days) {
+    income.cash += num(d.cash); income.mada += num(d.mada); income.visa += num(d.visa); income.mastercard += num(d.mastercard);
+    const date = d.report_date ?? "";
+    seen.add(date);
+    const t = totals[date] ?? (d.employee_total_cars ?? null);
+    // Free washes count against the total only on days that have a total.
+    if (t !== null && t !== undefined) { cars.total += t; cars.free_large += num(d.free_large); cars.free_small += num(d.free_small); cars.days++; }
+  }
+  for (const [date, t] of Object.entries(totals)) if (!seen.has(date)) { cars.total += t; cars.days++; }
+  cars.net = cars.total - cars.free_large - cars.free_small;
+  income.network = income.mada + income.visa + income.mastercard;
+  income.total = income.cash + income.network;
+
+  const cash_expenses = section(expenses.filter((e) => e.payment_method !== "card"), order);
+  const card_expenses = section(expenses.filter((e) => e.payment_method === "card"), order);
   return {
     income: Object.fromEntries(Object.entries(income).map(([k, v]) => [k, r2(v)])) as MonthReport["income"],
-    categories, expenses_total: r2(total), expenses_cash: r2(cash), expenses_card: r2(card),
-    net_cash: r2(income.cash - cash), days_with_report: days.length, entries: expenses.length,
+    cash_expenses, card_expenses, cars,
+    expenses_total: r2(cash_expenses.total + card_expenses.total),
+    expenses_cash: cash_expenses.total, expenses_card: card_expenses.total,
+    net_cash: r2(income.cash - cash_expenses.total), days_with_report: days.length, entries: expenses.length,
   };
 }

@@ -22,8 +22,9 @@ describe("buildMonthReport", () => {
   it("groups expenses as amount x count per category", () => {
     const list = [...Array.from({ length: 15 }, () => ex("water_truck", 130)), ex("water_truck", 200), ex("soap", 50, "card")];
     const r = buildMonthReport([], list, ["soap", "water_truck"]);
-    expect(r.categories.map((c) => c.category_id)).toEqual(["soap", "water_truck"]);
-    const w = r.categories[1]!;
+    expect(r.cash_expenses.categories.map((c) => c.category_id)).toEqual(["water_truck"]);
+    expect(r.card_expenses.categories.map((c) => c.category_id)).toEqual(["soap"]);
+    const w = r.cash_expenses.categories[0]!;
     expect(w.total).toBe(2150);
     expect(w.lines[0]).toMatchObject({ amount: 130, count: 15, total: 1950 });
     expect(w.lines[1]).toMatchObject({ amount: 200, count: 1 });
@@ -38,12 +39,21 @@ describe("buildMonthReport", () => {
   it("'other' items are grouped by name and price", () => {
     const o = (n: string, a: number) => ex("other", a, "cash", { note_ar: n, note_src: "ar" });
     const r = buildMonthReport([], [o("لمبة", 10), o(" لمبة ", 10), o("ماسورة", 10), o("لمبة", 12)]);
-    const lines = r.categories[0]!.lines;
+    const lines = r.cash_expenses.categories[0]!.lines;
     expect(lines).toHaveLength(3);
     expect(lines.find((l) => l.note_ar === "لمبة" && l.amount === 10)).toMatchObject({ count: 2, total: 20 });
   });
   it("empty month is all zeros", () => {
     const r = buildMonthReport([], []);
-    expect(r).toMatchObject({ expenses_total: 0, net_cash: 0, categories: [] });
+    expect(r).toMatchObject({ expenses_total: 0, net_cash: 0, cash_expenses: { categories: [] } });
+  });
+  it("cars: accountant total wins, employee total fills gaps, free washes are subtracted", () => {
+    const d = [
+      { report_date: "2026-12-01", free_large: 2, free_small: 3, employee_total_cars: 40, cash: 0, mada: 0, visa: 0, mastercard: 0 },
+      { report_date: "2026-12-02", free_large: 1, free_small: 0, employee_total_cars: 30, cash: 0, mada: 0, visa: 0, mastercard: 0 },
+      { report_date: "2026-12-03", free_large: 9, free_small: 9, employee_total_cars: null, cash: 0, mada: 0, visa: 0, mastercard: 0 },
+    ];
+    const r = buildMonthReport(d, [], [], { "2026-12-01": 43 });
+    expect(r.cars).toEqual({ total: 73, free_large: 3, free_small: 3, net: 67, days: 2 });
   });
 });

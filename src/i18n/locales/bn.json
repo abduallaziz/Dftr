@@ -278,8 +278,6 @@
   "monthly.incomeTotal": "মোট আয়",
   "monthly.expenses": "খরচ",
   "monthly.expensesTotal": "মোট খরচ",
-  "monthly.paidCash": "নগদে পরিশোধ",
-  "monthly.paidCard": "কার্ডে পরিশোধ",
   "monthly.netCash": "নিট নগদ",
   "monthly.netHint": "নগদ আয় বিয়োগ নগদে দেওয়া খরচ",
   "monthly.empty": "এই মাসে কোনো তথ্য নেই।",
@@ -287,5 +285,13 @@
   "monthly.prev": "আগের মাস",
   "monthly.next": "পরের মাস",
   "monthly.days": "নথিভুক্ত দিন",
-  "monthly.entries": "খরচের এন্ট্রি"
+  "monthly.entries": "খরচের এন্ট্রি",
+  "monthly.cars": "গাড়ি",
+  "monthly.carsTotal": "মাসের মোট গাড়ি",
+  "monthly.freeLarge": "ফ্রি ওয়াশ - বড় গাড়ি",
+  "monthly.freeSmall": "ফ্রি ওয়াশ - ছোট গাড়ি",
+  "monthly.carsNet": "মাসের নিট গাড়ি",
+  "monthly.cashExpenses": "নগদ খরচ",
+  "monthly.cardExpenses": "কার্ড খরচ",
+  "monthly.sectionTotal": "মোট"
 }

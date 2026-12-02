@@ -278,8 +278,6 @@
   "monthly.incomeTotal": "Total income",
   "monthly.expenses": "Expenses",
   "monthly.expensesTotal": "Total expenses",
-  "monthly.paidCash": "Paid in cash",
-  "monthly.paidCard": "Paid by card",
   "monthly.netCash": "Net cash",
   "monthly.netHint": "Cash income minus expenses paid in cash",
   "monthly.empty": "No data in this month.",
@@ -287,5 +285,13 @@
   "monthly.prev": "Previous month",
   "monthly.next": "Next month",
   "monthly.days": "Days recorded",
-  "monthly.entries": "expense entries"
+  "monthly.entries": "expense entries",
+  "monthly.cars": "Cars",
+  "monthly.carsTotal": "Monthly total cars",
+  "monthly.freeLarge": "Free wash - large car",
+  "monthly.freeSmall": "Free wash - small car",
+  "monthly.carsNet": "Net monthly cars",
+  "monthly.cashExpenses": "Cash expenses",
+  "monthly.cardExpenses": "Card expenses",
+  "monthly.sectionTotal": "Total"
 }

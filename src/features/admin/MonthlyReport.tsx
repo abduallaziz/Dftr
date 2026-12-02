@@ -3,9 +3,9 @@ import { ChevronLeft, ChevronRight, Printer } from "lucide-react";
 import { ErrorBanner, Spinner } from "../../components/Feedback";
 import { errorMessage, useI18n } from "../../i18n";
 import { adminApi } from "../../services/admin";
-import type { Category, MonthLine, MonthReport } from "../../types";
+import type { Category, Lang, MonthLine, MonthReport, MonthSection } from "../../types";
 import { categoryName } from "../../utils/category";
-import { formatMonth, formatSarParts } from "../../utils/format";
+import { formatInt, formatMonth, formatSarParts } from "../../utils/format";
 import { itemText } from "../../utils/item";
 
 function shiftMonth(m: string, n: number): string {
@@ -70,28 +70,17 @@ export default function MonthlyReport({ token, today, categories }: { token: str
                 </dl>
               </div>
               <div>
-                <h3 className="mb-2 font-bold text-red-800">{t("monthly.expenses")}</h3>
-                <div className="space-y-3 text-sm">
-                  {data.categories.map((c) => (
-                    <div key={c.category_id} className="rounded-lg border border-slate-100 p-2">
-                      <div className="flex items-center justify-between gap-2 font-semibold"><span>{nameOf(c.category_id)}</span>{money(c.total, true)}</div>
-                      <ul className="mt-1 space-y-0.5 text-slate-600">
-                        {c.lines.map((l, i) => (
-                          <li key={i} className="flex items-center justify-between gap-2">
-                            <span dir="auto">{lineName(l) ?? ""}</span>
-                            <span className="whitespace-nowrap tabular-nums" dir="ltr">{formatSarParts(l.amount, lang).amount} × {l.count} = {formatSarParts(l.total, lang).amount}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-                <dl className="mt-2 divide-y divide-slate-100 text-sm">
-                  <Row sub label={t("monthly.paidCash")} value={money(data.expenses_cash)} />
-                  <Row sub label={t("monthly.paidCard")} value={money(data.expenses_card)} />
-                  <Row strong label={t("monthly.expensesTotal")} value={money(data.expenses_total, true)} />
+                <h3 className="mb-2 font-bold text-navy-800">{t("monthly.cars")}</h3>
+                <dl className="divide-y divide-slate-100 text-sm">
+                  <Row label={t("monthly.carsTotal")} value={<b className="tabular-nums" dir="ltr">{formatInt(data.cars.total, lang)}</b>} />
+                  <Row label={t("monthly.freeLarge")} value={<span className="tabular-nums" dir="ltr">{formatInt(data.cars.free_large, lang)}</span>} />
+                  <Row label={t("monthly.freeSmall")} value={<span className="tabular-nums" dir="ltr">{formatInt(data.cars.free_small, lang)}</span>} />
+                  <Row strong label={t("monthly.carsNet")} value={<b className="tabular-nums" dir="ltr">{formatInt(data.cars.net, lang)}</b>} />
                 </dl>
               </div>
+              <ExpenseSection title={t("monthly.cashExpenses")} sec={data.cash_expenses} nameOf={nameOf} lineName={lineName} money={money} lang={lang} tone="emerald" totalLabel={t("monthly.sectionTotal")} />
+              <ExpenseSection title={t("monthly.cardExpenses")} sec={data.card_expenses} nameOf={nameOf} lineName={lineName} money={money} lang={lang} tone="blue" totalLabel={t("monthly.sectionTotal")} />
+              <dl className="divide-y divide-slate-100 text-sm"><Row strong label={t("monthly.expensesTotal")} value={money(data.expenses_total, true)} /></dl>
               <div className="rounded-xl bg-navy-800 p-4 text-white">
                 <div className="flex items-center justify-between gap-2 text-lg font-bold"><span>{t("monthly.netCash")}</span><span className="whitespace-nowrap tabular-nums" dir="ltr">{formatSarParts(data.net_cash, lang).amount} {formatSarParts(data.net_cash, lang).unit}</span></div>
                 <p className="mt-1 text-xs text-white/70">{t("monthly.netHint")}</p>
@@ -109,6 +98,33 @@ function Row({ label, value, sub, strong }: { label: string; value: React.ReactN
   return (
     <div className={`flex items-center justify-between gap-2 py-1.5 ${sub ? "ps-4 text-slate-500" : ""} ${strong ? "font-bold" : ""}`}>
       <dt>{label}</dt><dd>{value}</dd>
+    </div>
+  );
+}
+
+function ExpenseSection({ title, sec, nameOf, lineName, money, lang, tone, totalLabel }: {
+  title: string; sec: MonthSection; nameOf: (id: string) => string; lineName: (l: MonthLine) => string | null;
+  money: (v: number, strong?: boolean) => React.ReactNode; lang: Lang; tone: "emerald" | "blue"; totalLabel: string;
+}) {
+  return (
+    <div className={`rounded-xl border p-3 ${tone === "emerald" ? "border-emerald-200" : "border-blue-200"}`}>
+      <h3 className={`mb-2 font-bold ${tone === "emerald" ? "text-emerald-800" : "text-blue-800"}`}>{title}</h3>
+      <div className="space-y-3 text-sm">
+        {sec.categories.map((c) => (
+          <div key={c.category_id} className="rounded-lg border border-slate-100 p-2">
+            <div className="flex items-center justify-between gap-2 font-semibold"><span>{nameOf(c.category_id)}</span>{money(c.total, true)}</div>
+            <ul className="mt-1 space-y-0.5 text-slate-600">
+              {c.lines.map((l, i) => (
+                <li key={i} className="flex items-center justify-between gap-2">
+                  <span dir="auto">{lineName(l) ?? ""}</span>
+                  <span className="whitespace-nowrap tabular-nums" dir="ltr">{formatSarParts(l.amount, lang).amount} × {l.count} = {formatSarParts(l.total, lang).amount}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="mt-2 flex items-center justify-between gap-2 border-t border-slate-100 pt-2 text-sm font-bold"><span>{totalLabel}</span>{money(sec.total, true)}</div>
     </div>
   );
 }
