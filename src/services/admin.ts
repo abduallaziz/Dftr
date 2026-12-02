@@ -1,4 +1,4 @@
-import type { AdminDay, AdminExpense, AuditEntry, Category, DailyPage, Lang, PaymentMethod } from "../types";
+import type { MonthReport, AdminDay, AdminExpense, AuditEntry, Category, DailyPage, Lang, PaymentMethod } from "../types";
 import { callApi } from "./api";
 
 const call = <T>(token: string, body: Record<string, unknown>) => callApi<T>("admin-api", token, body);
@@ -43,5 +43,6 @@ export const adminApi = {
   setPaymentsVisible: (t: string, value: boolean) => call<{ ok: true }>(t, { action: "set_setting", key: "show_payments_to_accountant", value }),
   setCutoffHour: (t: string, value: number) => call<{ ok: true }>(t, { action: "set_setting", key: "day_cutoff_hour", value }),
   translatePending: (t: string) => call<{ provider: "claude" | "free"; tried: number; completed: number; remaining: number }>(t, { action: "translate_pending" }),
+  monthReport: (t: string, month: string) => call<MonthReport>(t, { action: "month_report", month }),
   audit: (t: string) => call<{ entries: AuditEntry[] }>(t, { action: "audit" }),
 };

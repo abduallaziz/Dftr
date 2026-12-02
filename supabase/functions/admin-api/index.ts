@@ -2,6 +2,7 @@ import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { adminClient } from "../_shared/db.ts";
 import { completeTranslations, inBackground, sourceText, type ItemRow } from "../_shared/items.ts";
 import { activeProvider } from "../_shared/translator.ts";
+import { buildMonthReport, monthRange } from "../_shared/monthly.ts";
 import { tokenMatches } from "../_shared/auth.ts";
 import { corsHeaders, errorResponse, json, readJson } from "../_shared/http.ts";
 import {
@@ -202,6 +203,28 @@ Deno.serve(async (req: Request): Promise<Response> => {
         if (error) throw error;
         await audit(db, create ? "insert" : "update", "expense_categories", row.id, before, data);
         return json(req, { category: data });
+      }
+
+      case "month_report": {
+        // Owner's month-end report: income by method, expenses grouped as "amount x count", cash net.
+        const range = monthRange(body.month);
+        if (!range) return errorResponse(req, "invalid_date", 400);
+        const [days, cats] = await Promise.all([
+          db.from("daily_reports").select("cash, mada, visa, mastercard").gte("report_date", range.from).lte("report_date", range.to),
+          db.from("expense_categories").select("id").order("sort_order"),
+        ]);
+        if (days.error) throw days.error;
+        if (cats.error) throw cats.error;
+        const rows: Record<string, unknown>[] = [];
+        for (let off = 0; ; off += 1000) {
+          const { data, error } = await db.from("expenses")
+            .select("category_id, amount, payment_method, note_ar, note_en, note_bn, note_src")
+            .gte("report_date", range.from).lte("report_date", range.to).order("id").range(off, off + 999);
+          if (error) throw error;
+          rows.push(...(data ?? []));
+          if ((data?.length ?? 0) < 1000) break;
+        }
+        return json(req, { month: body.month, ...buildMonthReport(days.data ?? [], rows as never, (cats.data ?? []).map((c: { id: string }) => c.id)) });
       }
 
       case "counts": {

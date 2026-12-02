@@ -142,3 +142,14 @@ export interface AuditEntry {
   before: unknown;
   after: unknown;
 }
+
+/** Owner's month-end report. */
+export interface MonthLine { amount: number; count: number; total: number; note_ar?: string | null; note_en?: string | null; note_bn?: string | null; note_src?: Lang | null }
+export interface MonthCategory { category_id: string; count: number; total: number; lines: MonthLine[] }
+export interface MonthReport {
+  month: string;
+  income: { cash: number; mada: number; visa: number; mastercard: number; network: number; total: number };
+  categories: MonthCategory[];
+  expenses_total: number; expenses_cash: number; expenses_card: number;
+  net_cash: number; days_with_report: number; entries: number;
+}

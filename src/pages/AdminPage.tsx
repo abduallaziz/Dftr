@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
 import LanguageSelector from "../components/LanguageSelector";
 import { ErrorBanner, Spinner } from "../components/Feedback";
 import AuditLog from "../features/admin/AuditLog";
+import MonthlyReport from "../features/admin/MonthlyReport";
 import SettingsPanel from "../features/admin/SettingsPanel";
 import CountsTable from "../features/admin/CountsTable";
 import CategoriesEditor from "../features/admin/CategoriesEditor";
@@ -14,7 +15,7 @@ import type { AdminDay, DailyRow } from "../types";
 import { addDays, riyadhToday } from "../utils/dates";
 import { formatDate, formatSar } from "../utils/format";
 
-type Tab = "records" | "counts" | "categories" | "audit" | "settings";
+type Tab = "records" | "monthly" | "counts" | "categories" | "audit" | "settings";
 
 export default function AdminPage({ token }: { token: string }) {
   const { t, lang, dir } = useI18n();
@@ -86,7 +87,7 @@ export default function AdminPage({ token }: { token: string }) {
       </header>
 
       <nav className="flex flex-wrap gap-2" role="tablist">
-        {(["records", "counts", "categories", "audit", "settings"] as const).map((k) => (
+        {(["records", "monthly", "counts", "categories", "audit", "settings"] as const).map((k) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
             className={`rounded-lg px-4 py-2 text-sm font-medium ${tab === k ? "bg-navy-800 text-white" : "border border-slate-200 bg-white"}`}>
             {t(`admin.tab${k[0]?.toUpperCase()}${k.slice(1)}`)}
@@ -126,6 +127,7 @@ export default function AdminPage({ token }: { token: string }) {
           )}
         </>
       )}
+      {tab === "monthly" && <MonthlyReport token={token} today={today} categories={day?.categories ?? loaded?.data.categories ?? []} />}
       {tab === "categories" && day && <CategoriesEditor token={token} categories={day.categories} onSaved={reload} />}
       {tab === "counts" && <CountsTable token={token} today={today} onOpenDay={(d) => { setDate(d); setTab("records"); }} />}
       {tab === "settings" && <SettingsPanel token={token} />}
