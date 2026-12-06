@@ -79,3 +79,13 @@ export function parsePaymentInput(raw: string): number | null {
   const n = Number(s);
   return n <= 100_000_000 ? n : null;
 }
+
+
+/** Amount typed by the owner: accepts "25725", "25725.5", "25,725.00" (thousands separators) and "25,5" (decimal comma). Null when invalid or not above zero. */
+export function parseLooseAmount(raw: string): number | null {
+  const t = raw.trim().replace(/\s/g, "");
+  const s = /^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(t) ? t.replace(/,/g, "") : t.replace(",", ".");
+  if (!/^\d+(\.\d{1,2})?$/.test(s)) return null;
+  const n = Number(s);
+  return n > 0 && n <= 100_000_000 ? n : null;
+}

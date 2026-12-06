@@ -370,5 +370,6 @@
   "admin.openingHint": "What each account already held before the first recorded day. Used in the balance calculation. Default is zero.",
   "admin.openingCash": "Opening cash balance",
   "admin.openingCard": "Opening card-network balance",
-  "admin.save": "Save"
+  "admin.save": "Save",
+  "transfer.futureDate": "A transfer cannot be dated in the future."
 }
