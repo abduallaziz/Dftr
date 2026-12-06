@@ -381,5 +381,7 @@
   "accountant.draftSaved": "العدّ محفوظ على هذا الجهاز حتى تؤكده",
   "accountant.noSplit": "هذا اليوم مسجّل بإجمالي فقط (بدون تفصيل كبيرة وصغيرة).",
   "accountant.viewCount": "العدّ",
-  "accountant.viewReports": "التقارير"
+  "accountant.viewReports": "التقارير",
+  "accountant.stateConfirmed": "مؤكَّد",
+  "accountant.stateOpen": "لم يُؤكَّد بعد"
 }

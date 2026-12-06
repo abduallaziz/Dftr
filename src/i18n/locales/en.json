@@ -381,5 +381,7 @@
   "accountant.draftSaved": "Your tally is kept on this device until you confirm it",
   "accountant.noSplit": "This day was recorded as a total only (no large/small split).",
   "accountant.viewCount": "Count",
-  "accountant.viewReports": "Reports"
+  "accountant.viewReports": "Reports",
+  "accountant.stateConfirmed": "Confirmed",
+  "accountant.stateOpen": "Not confirmed yet"
 }

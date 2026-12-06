@@ -381,5 +381,7 @@
   "accountant.draftSaved": "নিশ্চিত না করা পর্যন্ত গণনা এই ডিভাইসে সংরক্ষিত থাকবে",
   "accountant.noSplit": "এই দিনটি শুধু মোট সংখ্যায় রেকর্ড করা হয়েছে (বড়/ছোট আলাদা নেই)।",
   "accountant.viewCount": "গণনা",
-  "accountant.viewReports": "রিপোর্ট"
+  "accountant.viewReports": "রিপোর্ট",
+  "accountant.stateConfirmed": "নিশ্চিত",
+  "accountant.stateOpen": "এখনও নিশ্চিত নয়"
 }
