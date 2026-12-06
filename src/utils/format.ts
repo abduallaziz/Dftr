@@ -44,6 +44,11 @@ export function formatMonth(iso: string, lang: Lang): string {
 }
 
 /** Exact registration time of a server timestamp, shown in Saudi time. */
+/** Clock time without seconds, in the report time zone (e.g. "11:45 م" / "11:45 PM"). */
+export function formatClock(timestamp: string, lang: Lang): string {
+  return new Intl.DateTimeFormat(LOCALES[lang], { timeZone: REPORT_TZ, hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(timestamp));
+}
+
 export function formatTime(timestamp: string, lang: Lang): string {
   return new Intl.DateTimeFormat(LOCALES[lang], {
     timeZone: REPORT_TZ,

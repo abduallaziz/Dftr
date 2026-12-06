@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Armchair, Calculator, CalendarDays, Car, CarFront, Check, ChevronLeft, ChevronRight, Droplet, Droplets, FileText, Lock, Menu, Minus, Moon, Pencil, Plus, Sun, TriangleAlert, Wrench, X, type LucideIcon } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Armchair, Calculator, CalendarDays, Car, CarFront, Check, ChevronLeft, ChevronRight, ClipboardList, Copy, Droplet, Droplets, FileText, Lock, Menu, Minus, Moon, Pencil, Plus, Sun, TriangleAlert, Wrench, X, type LucideIcon } from "lucide-react";
 import { ErrorBanner } from "../../components/Feedback";
 import { errorMessage, useI18n } from "../../i18n";
 import { addDays } from "../../utils/dates";
+import { buildCountSummary } from "../../utils/countSummary";
 import { formatDate, formatInt } from "../../utils/format";
 import { accountantApi } from "../../services/accountant";
 import { DAY_PERIODS, emptyBreakdown, WASH_TYPES, type Breakdown, type DayPeriod, type WashCounts, type WashType } from "../../types";
@@ -110,6 +111,8 @@ export default function CarsRecorder({ token, today, preset, refreshKey, onSaved
   const [saved, setSaved] = useState<{ total: number; large: number | null; small: number | null; hasBreakdown: boolean } | null>(null);
   const [locked, setLocked] = useState(false);
   const [employeeCount, setEmployeeCount] = useState<number | null>(null);
+  const [confirmedAt, setConfirmedAt] = useState<string | null>(null);
+  const [copied, setCopied] = useState<"ok" | "fail" | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
@@ -133,6 +136,7 @@ export default function CarsRecorder({ token, today, preset, refreshKey, onSaved
       setSaved(r.total_cars === null ? null : { total: r.total_cars, large: r.large_cars, small: r.small_cars, hasBreakdown: r.breakdown !== null });
       setLocked(r.locked);
       setEmployeeCount(r.employee_total_cars);
+      setConfirmedAt(r.locked ? r.confirmed_at : null);
       if (r.locked) {
         setBd(readBreakdown(r.breakdown));
         setNotes(Array.isArray(r.notes) ? r.notes : []);
@@ -230,6 +234,35 @@ export default function CarsRecorder({ token, today, preset, refreshKey, onSaved
     }
   }
 
+  // The summary is built from what is stored (not from the screen), so it is identical every time the day is reopened.
+  const summary = useMemo(
+    () => (locked && saved?.hasBreakdown ? buildCountSummary({ lang, date, confirmedAt, breakdown: bd, notes }) : null),
+    [locked, saved?.hasBreakdown, lang, date, confirmedAt, bd, notes],
+  );
+  async function copySummary() {
+    if (!summary) return;
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(summary);
+      ok = true;
+    } catch {
+      // Older browsers / non-secure context: fall back to a temporary textarea.
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = summary;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch { /* leave ok = false */ }
+    }
+    setCopied(ok ? "ok" : "fail");
+    window.setTimeout(() => setCopied(null), 2500);
+  }
+
   const Prev = dir === "rtl" ? ChevronRight : ChevronLeft;
   const Next = dir === "rtl" ? ChevronLeft : ChevronRight;
   const go = (d: string) => { dirty.current = false; setDate(d); };
@@ -273,6 +306,20 @@ export default function CarsRecorder({ token, today, preset, refreshKey, onSaved
       </div>
 
       {done && locked && <div className="rounded-xl bg-emerald-50 p-3 text-sm font-bold text-emerald-800" role="status">{t("accountant.successConfirmed")}</div>}
+
+      {summary && (
+        <div className={`${CARD} space-y-3`} data-testid="summary-card">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="flex items-center gap-2 text-base font-extrabold sm:text-lg"><ClipboardList className="h-6 w-6 text-navy-800" aria-hidden />{t("summary.cardTitle")}</h2>
+            <button type="button" onClick={() => void copySummary()} className={`flex min-h-[44px] items-center gap-2 rounded-xl px-4 text-sm font-bold text-white transition active:scale-95 ${copied === "ok" ? "bg-emerald-700" : "bg-rp-dark"}`}>
+              {copied === "ok" ? <Check className="h-5 w-5" aria-hidden /> : <Copy className="h-5 w-5" aria-hidden />}
+              {copied === "ok" ? t("summary.copied") : t("summary.copy")}
+            </button>
+          </div>
+          {copied === "fail" && <p className="text-sm font-medium text-red-700" role="alert">{t("summary.copyFailed")}</p>}
+          <pre dir="auto" className="max-h-72 overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-slate-50 p-3 font-sans text-sm leading-relaxed text-slate-800" data-testid="summary-text">{summary}</pre>
+        </div>
+      )}
 
       {showGrid ? (
         <div className={`${CARD} space-y-3`}>
