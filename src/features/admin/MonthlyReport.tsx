@@ -121,6 +121,33 @@ export default function MonthlyReport({ token, today, categories }: { token: str
             <Kpi icon={Car} tint="bg-rp-netbg text-rp-net" label={t("monthly.carsNet")} value={<b className="block text-[15px] tabular-nums text-rp-navy sm:text-2xl" dir="ltr">{formatInt(data.cars.net, lang)}</b>} />
           </div>
 
+          {data.count_details && data.count_details.days_with_details > 0 && (
+            <div className="print-keep min-w-0 rounded-xl border border-rp-line bg-white p-2.5 sm:p-4" data-testid="count-details">
+              <h3 className="mb-1 flex items-center justify-between gap-1.5 text-sm font-bold text-rp-navy sm:text-base"><span>{t("monthly.countDetails")}</span><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-rp-netbg"><Car className="h-4 w-4" aria-hidden /></span></h3>
+              <div className="grid gap-3 text-[11px] sm:grid-cols-3 sm:text-sm">
+                <dl className="divide-y divide-rp-line">
+                  <div className="pb-1 text-[11px] font-semibold text-rp-sub">{t("monthly.bySize")}</div>
+                  <Row label={t("accountant.large")} value={<Num v={data.count_details.large} lang={lang} />} />
+                  <Row label={t("accountant.small")} value={<Num v={data.count_details.small} lang={lang} />} />
+                  <Row hl="bg-rp-netbg" label={<b className="text-rp-navy">{t("monthly.countTotal")}</b>} value={<span className="text-rp-navy"><Num v={data.count_details.total} lang={lang} /></span>} />
+                </dl>
+                <dl className="divide-y divide-rp-line">
+                  <div className="pb-1 text-[11px] font-semibold text-rp-sub">{t("monthly.byType")}</div>
+                  {(["full", "exterior", "interior", "bestum"] as const).map((k) => (
+                    <Row key={k} label={<span>{t(`accountant.wash.${k}`)} <span className="text-rp-sub">({t("accountant.largeCount", { count: formatInt(data.count_details!.by_type[k].large, lang) })} · {t("accountant.smallCount", { count: formatInt(data.count_details!.by_type[k].small, lang) })})</span></span>} value={<Num v={data.count_details!.by_type[k].total} lang={lang} />} />
+                  ))}
+                </dl>
+                <dl className="divide-y divide-rp-line">
+                  <div className="pb-1 text-[11px] font-semibold text-rp-sub">{t("monthly.byPeriod")}</div>
+                  {(["morning", "evening"] as const).map((p) => (
+                    <Row key={p} label={<span>{t(`accountant.period.${p}`)} <span className="text-rp-sub">({t("accountant.largeCount", { count: formatInt(data.count_details!.by_period[p].large, lang) })} · {t("accountant.smallCount", { count: formatInt(data.count_details!.by_period[p].small, lang) })})</span></span>} value={<Num v={data.count_details!.by_period[p].total} lang={lang} />} />
+                  ))}
+                </dl>
+              </div>
+              <p className="mt-2 text-[11px] text-rp-sub" data-testid="count-details-days">{t("monthly.countDetailsDays", { with: formatInt(data.count_details.days_with_details, lang), all: formatInt(data.count_details.days_total, lang) })}</p>
+            </div>
+          )}
+
           <div className={`grid items-start gap-2 sm:grid-cols-2 sm:gap-4 ${tight ? "grid-cols-1" : "grid-cols-1 min-[360px]:grid-cols-2"}`}>
             <Account icon={Banknote} tone="cash" title={t("monthly.cashAccount")} incomeLabel={t("monthly.cashIncome")} income={money(data.income.cash, true)}
               expTitle={t("monthly.cashExpenseDetails")} expTotalLabel={t("monthly.cashExpensesTotal")} sec={data.cash_expenses} netLabel={t("monthly.netCashAcc")} net={money(netCash, true)}

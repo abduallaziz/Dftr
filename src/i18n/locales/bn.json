@@ -423,5 +423,11 @@
   "summary.cardTitle": "দিনের সারসংক্ষেপ",
   "summary.copy": "সারসংক্ষেপ কপি করুন",
   "summary.copied": "কপি হয়েছে",
-  "summary.copyFailed": "কপি করা যায়নি, লেখা নির্বাচন করে নিজে কপি করুন"
+  "summary.copyFailed": "কপি করা যায়নি, লেখা নির্বাচন করে নিজে কপি করুন",
+  "monthly.countDetails": "ক্যামেরা গণনার বিবরণ",
+  "monthly.bySize": "আকার অনুযায়ী",
+  "monthly.byType": "ধোয়ার ধরন অনুযায়ী",
+  "monthly.byPeriod": "সময়কাল অনুযায়ী",
+  "monthly.countTotal": "মোট",
+  "monthly.countDetailsDays": "বিবরণসহ {with} দিনের ভিত্তিতে, ক্যামেরায় গণনা করা মোট {all} দিনের মধ্যে। শুধু মোট সংখ্যায় রেকর্ড করা দিন এখানে ধরা হয়নি।"
 }

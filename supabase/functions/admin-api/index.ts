@@ -2,7 +2,7 @@ import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { adminClient } from "../_shared/db.ts";
 import { completeTranslations, inBackground, sourceText, type ItemRow } from "../_shared/items.ts";
 import { activeProvider } from "../_shared/translator.ts";
-import { buildMonthReport, monthRange } from "../_shared/monthly.ts";
+import { buildCountDetails, buildMonthReport, monthRange } from "../_shared/monthly.ts";
 import { tokenMatches } from "../_shared/auth.ts";
 import { corsHeaders, errorResponse, json, readJson } from "../_shared/http.ts";
 import {
@@ -217,7 +217,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         const [days, cats, tot] = await Promise.all([
           db.from("daily_reports").select("report_date, free_large, free_small, employee_total_cars, cash, mada, visa, mastercard").gte("report_date", range.from).lte("report_date", range.to),
           db.from("expense_categories").select("id").order("sort_order"),
-          db.from("daily_totals").select("report_date, total_cars").gte("report_date", range.from).lte("report_date", range.to),
+          db.from("daily_totals").select("report_date, total_cars, breakdown").gte("report_date", range.from).lte("report_date", range.to),
         ]);
         if (days.error) throw days.error;
         if (tot.error) throw tot.error;
@@ -257,7 +257,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
           opening_cash: op.opening_cash ?? 0, opening_card: op.opening_card ?? 0,
           transfers: list.slice(0, 50),
         };
-        return json(req, { from: range.from, to: range.to, settlement, ...buildMonthReport(days.data ?? [], rows as never, (cats.data ?? []).map((c: { id: string }) => c.id), Object.fromEntries((tot.data ?? []).map((t: { report_date: string; total_cars: number }) => [t.report_date, t.total_cars]))) });
+        return json(req, { from: range.from, to: range.to, settlement, count_details: buildCountDetails(tot.data ?? []), ...buildMonthReport(days.data ?? [], rows as never, (cats.data ?? []).map((c: { id: string }) => c.id), Object.fromEntries((tot.data ?? []).map((t: { report_date: string; total_cars: number }) => [t.report_date, t.total_cars]))) });
       }
 
       case "counts": {

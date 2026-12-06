@@ -161,6 +161,17 @@ export interface Settlement {
   available_cash: number; available_card: number; opening_cash: number; opening_card: number;
   transfers: OwnerTransfer[];
 }
+export interface SizeTotals { large: number; small: number; total: number }
+export interface CountDetails {
+  days_with_details: number;
+  days_total: number;
+  large: number;
+  small: number;
+  total: number;
+  by_type: Record<"full" | "exterior" | "interior" | "bestum", SizeTotals>;
+  by_period: Record<"morning" | "evening", SizeTotals>;
+}
+
 export interface MonthReport {
   settlement: Settlement;
   from: string;
@@ -169,6 +180,8 @@ export interface MonthReport {
   cash_expenses: MonthSection;
   card_expenses: MonthSection;
   cars: { total: number; free_large: number; free_small: number; net: number; days: number };
+  /** Camera counter details of the period (absent from an older API). */
+  count_details?: CountDetails;
   expenses_total: number; expenses_cash: number; expenses_card: number;
   net_cash: number; days_with_report: number; entries: number;
 }

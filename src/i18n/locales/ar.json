@@ -423,5 +423,11 @@
   "summary.cardTitle": "ملخص اليوم",
   "summary.copy": "نسخ الملخص",
   "summary.copied": "تم النسخ",
-  "summary.copyFailed": "تعذّر النسخ، حدّد النص وانسخه يدويًا"
+  "summary.copyFailed": "تعذّر النسخ، حدّد النص وانسخه يدويًا",
+  "monthly.countDetails": "تفاصيل عدّ الكاميرا",
+  "monthly.bySize": "حسب الحجم",
+  "monthly.byType": "حسب نوع الغسيل",
+  "monthly.byPeriod": "حسب الفترة",
+  "monthly.countTotal": "الإجمالي",
+  "monthly.countDetailsDays": "محسوبة من {with} يومًا فيها تفاصيل، من أصل {all} يومًا مسجّلًا بعدّ الكاميرا. الأيام المسجّلة بإجمالي فقط لا تدخل هنا."
 }

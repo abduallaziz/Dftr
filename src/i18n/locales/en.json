@@ -423,5 +423,11 @@
   "summary.cardTitle": "Day summary",
   "summary.copy": "Copy summary",
   "summary.copied": "Copied",
-  "summary.copyFailed": "Could not copy, select the text and copy it manually"
+  "summary.copyFailed": "Could not copy, select the text and copy it manually",
+  "monthly.countDetails": "Camera count details",
+  "monthly.bySize": "By size",
+  "monthly.byType": "By wash type",
+  "monthly.byPeriod": "By period",
+  "monthly.countTotal": "Total",
+  "monthly.countDetailsDays": "Based on {with} days with details, out of {all} days counted by the camera. Days recorded as a total only are not included."
 }

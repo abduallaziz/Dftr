@@ -96,3 +96,57 @@ export function buildMonthReport(days: DailyRow[], expenses: ExpenseRow[], order
     net_cash: r2(income.cash - cash_expenses.total), days_with_report: days.length, entries: expenses.length,
   };
 }
+
+// ---- Camera counter details (large / small, wash type, period) -------------------------------------------------------
+
+export const COUNT_WASH_TYPES = ["full", "exterior", "interior", "bestum"] as const;
+export const COUNT_PERIODS = ["morning", "evening"] as const;
+export interface CountRow { report_date?: string; total_cars?: number | null; breakdown?: unknown }
+export interface SizeTotals { large: number; small: number; total: number }
+export interface CountDetails {
+  /** Days in the range that have a camera count with details (wash type and period). */
+  days_with_details: number;
+  /** All days in the range that have a camera count (older ones have only a total). */
+  days_total: number;
+  large: number;
+  small: number;
+  total: number;
+  by_type: Record<(typeof COUNT_WASH_TYPES)[number], SizeTotals>;
+  by_period: Record<(typeof COUNT_PERIODS)[number], SizeTotals>;
+}
+
+const count = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : 0);
+
+/** Sums the stored breakdowns of a period. Days without a breakdown (recorded as a total only) are counted in days_total only. */
+export function buildCountDetails(rows: CountRow[]): CountDetails {
+  const zero = (): SizeTotals => ({ large: 0, small: 0, total: 0 });
+  const out: CountDetails = {
+    days_with_details: 0, days_total: rows.length, large: 0, small: 0, total: 0,
+    by_type: { full: zero(), exterior: zero(), interior: zero(), bestum: zero() },
+    by_period: { morning: zero(), evening: zero() },
+  };
+  for (const r of rows) {
+    const b = r.breakdown;
+    if (typeof b !== "object" || b === null) continue;
+    out.days_with_details++;
+    for (const p of COUNT_PERIODS) {
+      const grid = (b as Record<string, unknown>)[p];
+      if (typeof grid !== "object" || grid === null) continue;
+      for (const k of COUNT_WASH_TYPES) {
+        const cell = (grid as Record<string, unknown>)[k];
+        const l = count((cell as Record<string, unknown> | undefined)?.large);
+        const sm = count((cell as Record<string, unknown> | undefined)?.small);
+        out.by_type[k].large += l;
+        out.by_type[k].small += sm;
+        out.by_type[k].total += l + sm;
+        out.by_period[p].large += l;
+        out.by_period[p].small += sm;
+        out.by_period[p].total += l + sm;
+        out.large += l;
+        out.small += sm;
+        out.total += l + sm;
+      }
+    }
+  }
+  return out;
+}
