@@ -27,6 +27,15 @@ function clearDraft(date: string) {
   } catch { /* ignore */ }
 }
 
+/** Notes read better one sentence per line. */
+function Lines({ text }: { text: string }) {
+  return (
+    <div className="space-y-1.5">
+      {text.split(/(?<=[.。।])\s+/).filter(Boolean).map((line, i) => <p key={i}>{line}</p>)}
+    </div>
+  );
+}
+
 interface Props {
   token: string;
   today: string;
@@ -220,12 +229,12 @@ export default function CarsRecorder({ token, today, preset, refreshKey, onSaved
         </div>
       ) : (
         !loading && (
-          <p className="flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-900" role="note">
-            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> {t("accountant.finalWarning")}
-          </p>
+          <div className="flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-900" role="note">
+            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> <Lines text={t("accountant.finalWarning")} />
+          </div>
         )
       )}
-      <p className="text-xs text-slate-500">{t("accountant.recordHint")}</p>
+      <div className="rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-600"><Lines text={t("accountant.recordHint")} /></div>
       {error && <ErrorBanner message={error} />}
 
       {!locked && (
