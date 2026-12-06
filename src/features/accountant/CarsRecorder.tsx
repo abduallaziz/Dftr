@@ -133,7 +133,7 @@ export default function CarsRecorder({ token, today, preset, refreshKey, onSaved
     if (!silent) setLoading(true);
     try {
       const r = await accountantApi.myTotal(token, date);
-      setSaved(r.total_cars === null ? null : { total: r.total_cars, large: r.large_cars, small: r.small_cars, hasBreakdown: r.breakdown !== null });
+      setSaved(r.total_cars === null ? null : { total: r.total_cars, large: r.large_cars, small: r.small_cars, hasBreakdown: r.breakdown != null });
       setLocked(r.locked);
       setEmployeeCount(r.employee_total_cars);
       setConfirmedAt(r.locked ? r.confirmed_at : null);
