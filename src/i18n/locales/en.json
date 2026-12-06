@@ -371,5 +371,15 @@
   "admin.openingCash": "Opening cash balance",
   "admin.openingCard": "Opening card-network balance",
   "admin.save": "Save",
-  "transfer.futureDate": "A transfer cannot be dated in the future."
+  "transfer.futureDate": "A transfer cannot be dated in the future.",
+  "accountant.large": "Large cars",
+  "accountant.small": "Small cars",
+  "accountant.plusOne": "Add one car",
+  "accountant.minusOne": "Remove one car",
+  "accountant.countTotal": "Total (large + small, free included)",
+  "accountant.confirmCars": "Confirm count: large {large} + small {small} = {count}? The numbers cannot be changed after confirming.",
+  "accountant.draftSaved": "Your tally is kept on this device until you confirm it",
+  "accountant.noSplit": "This day was recorded as a total only (no large/small split).",
+  "accountant.viewCount": "Count",
+  "accountant.viewReports": "Reports"
 }

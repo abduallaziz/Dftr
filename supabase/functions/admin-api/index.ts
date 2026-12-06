@@ -138,7 +138,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
             }
           } else {
             const { data, error } = await db.from("daily_totals")
-              .upsert({ report_date: date, total_cars: e.value.total_cars, updated_at: new Date().toISOString() }, { onConflict: "report_date" })
+              .upsert({ report_date: date, total_cars: e.value.total_cars, large_cars: null, small_cars: null, updated_at: new Date().toISOString() }, { onConflict: "report_date" })
               .select("report_date, total_cars").single();
             if (error) throw error;
             await audit(db, before ? "update" : "insert", "daily_totals", date, before, data);

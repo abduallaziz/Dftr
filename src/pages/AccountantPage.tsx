@@ -32,6 +32,8 @@ export default function AccountantPage({ token }: { token: string }) {
   const [page, setPage] = useState(0);
   const [refreshKey, setRefreshKey] = useState(0);
   const [preset, setPreset] = useState<{ date: string; nonce: number } | null>(null);
+  // The camera counter mostly just counts: the counting page is the default, reports are one tap away.
+  const [view, setView] = useState<"count" | "reports">("count");
 
   const range = period === "custom" ? custom : rangeFor(period, anchor);
   const rangeInvalid = range.from > range.to;
@@ -109,8 +111,16 @@ export default function AccountantPage({ token }: { token: string }) {
         </div>
       </header>
 
-      {businessToday !== null && (
-        <>
+      <div className="flex gap-2" role="tablist">
+        {(["count", "reports"] as const).map((v) => (
+          <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)}
+            className={`flex-1 rounded-xl px-4 py-3 text-base font-bold ${view === v ? "bg-navy-800 text-white" : "border border-slate-200 bg-white"}`}>
+            {t(v === "count" ? "accountant.viewCount" : "accountant.viewReports")}
+          </button>
+        ))}
+      </div>
+
+      {businessToday !== null && view === "reports" && (
         <FilterBar
           period={period}
           range={range}
@@ -134,22 +144,22 @@ export default function AccountantPage({ token }: { token: string }) {
             setPage(0);
           }}
         />
+      )}
 
+      {businessToday !== null && view === "count" && (
         <CarsRecorder key={today} token={token} today={today} preset={preset} refreshKey={refreshKey} onSaved={() => void reload()} />
-
-        </>
       )}
 
       {error !== null && <ErrorBanner message={errorMessage(t, error)} onRetry={() => void reload()} />}
       {(businessToday === null || (loading && !summary)) && !error && <Spinner />}
 
-      {summary && (
+      {view === "reports" && summary && (
         <div className={loading ? "opacity-60 transition-opacity" : ""} aria-busy={loading}>
           <SummaryCards summary={summary} categories={categories} showPayments={showPayments} range={range} otherItems={otherItems} />
         </div>
       )}
 
-      {daily && (
+      {view === "reports" && daily && (
         <section className={`space-y-3 ${loading ? "opacity-60" : ""}`}>
           <div className="flex items-baseline justify-between">
             <h2 className="text-lg font-bold">{t("accountant.reportsTitle")}</h2>
@@ -160,7 +170,7 @@ export default function AccountantPage({ token }: { token: string }) {
               {t("accountant.empty")}
             </div>
           ) : (
-            <DailyTable otherItems={otherItems} token={token} rows={daily.rows} categories={categories} sort={sort} dir={dir} onSort={onSort} showPayments={showPayments} onEditTotal={(date) => { setPreset({ date, nonce: Date.now() }); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
+            <DailyTable otherItems={otherItems} token={token} rows={daily.rows} categories={categories} sort={sort} dir={dir} onSort={onSort} showPayments={showPayments} onEditTotal={(date) => { setPreset({ date, nonce: Date.now() }); setView("count"); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
           )}
           <Pagination page={page} pages={pages} onPage={setPage} />
         </section>

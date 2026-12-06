@@ -132,10 +132,22 @@ export function parseDailyUpdate(body: Record<string, unknown>): Result<DailyUpd
 export interface TotalCarsInput {
   date: string;
   total_cars: number;
+  /** Present when the counter entered large and small separately (total = large + small). */
+  large_cars?: number;
+  small_cars?: number;
 }
 
 export function parseTotalCars(body: Record<string, unknown>): Result<TotalCarsInput> {
   if (!isValidDate(body.date)) return fail("invalid_date");
+  if (body.large_cars !== undefined || body.small_cars !== undefined) {
+    const l = parseCount(body.large_cars);
+    if (!l.ok) return l;
+    const s = parseCount(body.small_cars);
+    if (!s.ok) return s;
+    const total = l.value + s.value;
+    if (total > MAX_COUNT) return fail("invalid_count");
+    return { ok: true, value: { date: body.date, total_cars: total, large_cars: l.value, small_cars: s.value } };
+  }
   const n = parseCount(body.total_cars);
   if (!n.ok) return n;
   return { ok: true, value: { date: body.date, total_cars: n.value } };

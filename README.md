@@ -150,3 +150,9 @@ cars (total, free large/small, net) and **settlement**:
 Deploy: `scripts/deploy-supabase.sh` (it asks before applying migration 11). Rollback: restore the previous `admin-api`
 and, if needed, `drop table public.owner_transfers cascade; drop function public.record_transfer_all, public.record_transfer, public._insert_transfer, public.account_balances;`
 (existing data is untouched; migration 11 only adds objects and two settings rows).
+
+## Large / small car count (migration 12)
+
+The camera counter now records **large** and **small** cars on a dedicated counting page (big +1 / −1 buttons, typed entry, draft kept on the device until confirmed). `daily_totals.total_cars` stays the single number all reports use (= large + small); `large_cars` / `small_cars` are nullable (old rows and owner-edited totals have no split). The page is the default view of the accountant link; reports are one tap away.
+
+Deploy: run `scripts/deploy-supabase.sh` (applies migration 12 and redeploys `accountant-api` / `admin-api`) **before** publishing the UI, otherwise saving a count fails. Rollback: `alter table daily_totals drop constraint daily_totals_split_sum, drop column large_cars, drop column small_cars;`

@@ -371,5 +371,15 @@
   "admin.openingCash": "শুরুর নগদ ব্যালেন্স",
   "admin.openingCard": "শুরুর কার্ড ব্যালেন্স",
   "admin.save": "সংরক্ষণ",
-  "transfer.futureDate": "ট্রান্সফারের তারিখ ভবিষ্যতে হতে পারে না।"
+  "transfer.futureDate": "ট্রান্সফারের তারিখ ভবিষ্যতে হতে পারে না।",
+  "accountant.large": "বড় গাড়ি",
+  "accountant.small": "ছোট গাড়ি",
+  "accountant.plusOne": "একটি গাড়ি যোগ করুন",
+  "accountant.minusOne": "একটি গাড়ি কমান",
+  "accountant.countTotal": "মোট (বড় + ছোট, ফ্রি সহ)",
+  "accountant.confirmCars": "গণনা নিশ্চিত করবেন? বড় {large} + ছোট {small} = {count}। নিশ্চিত করার পর সংখ্যা বদলানো যাবে না।",
+  "accountant.draftSaved": "নিশ্চিত না করা পর্যন্ত গণনা এই ডিভাইসে সংরক্ষিত থাকবে",
+  "accountant.noSplit": "এই দিনটি শুধু মোট সংখ্যায় রেকর্ড করা হয়েছে (বড়/ছোট আলাদা নেই)।",
+  "accountant.viewCount": "গণনা",
+  "accountant.viewReports": "রিপোর্ট"
 }

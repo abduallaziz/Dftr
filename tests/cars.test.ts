@@ -26,3 +26,22 @@ describe("countStatus", () => {
     expect(countStatus(10, 8)).toEqual({ status: "mismatch", diff: 2 });
   });
 });
+
+describe("parseTotalCars with the large/small split", () => {
+  it("derives the total from large + small", () => {
+    const r = parseTotalCars({ date: "2025-03-01", large_cars: 12, small_cars: 30 });
+    expect(r).toEqual({ ok: true, value: { date: "2025-03-01", total_cars: 42, large_cars: 12, small_cars: 30 } });
+  });
+  it("ignores a sent total when a split is given", () => {
+    const r = parseTotalCars({ date: "2025-03-01", total_cars: 999, large_cars: 1, small_cars: 2 });
+    expect(r.ok && r.value.total_cars).toBe(3);
+  });
+  it("needs both parts and valid numbers", () => {
+    expect(parseTotalCars({ date: "2025-03-01", large_cars: 5 }).ok).toBe(false);
+    expect(parseTotalCars({ date: "2025-03-01", large_cars: -1, small_cars: 2 }).ok).toBe(false);
+    expect(parseTotalCars({ date: "2025-03-01", large_cars: 1.5, small_cars: 2 }).ok).toBe(false);
+  });
+  it("rejects a sum above the maximum", () => {
+    expect(parseTotalCars({ date: "2025-03-01", large_cars: 9000, small_cars: 9000 }).ok).toBe(false);
+  });
+});

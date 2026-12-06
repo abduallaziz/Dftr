@@ -371,5 +371,15 @@
   "admin.openingCash": "الرصيد الافتتاحي النقدي",
   "admin.openingCard": "الرصيد الافتتاحي للشبكة",
   "admin.save": "حفظ",
-  "transfer.futureDate": "لا يمكن أن يكون تاريخ التحويل في المستقبل."
+  "transfer.futureDate": "لا يمكن أن يكون تاريخ التحويل في المستقبل.",
+  "accountant.large": "سيارات كبيرة",
+  "accountant.small": "سيارات صغيرة",
+  "accountant.plusOne": "زيادة سيارة واحدة",
+  "accountant.minusOne": "إنقاص سيارة واحدة",
+  "accountant.countTotal": "الإجمالي (كبيرة + صغيرة، شامل المجاني)",
+  "accountant.confirmCars": "تأكيد العدّ: كبيرة {large} + صغيرة {small} = {count}؟ لا يمكن تعديل الأرقام بعد تأكيدها.",
+  "accountant.draftSaved": "العدّ محفوظ على هذا الجهاز حتى تؤكده",
+  "accountant.noSplit": "هذا اليوم مسجّل بإجمالي فقط (بدون تفصيل كبيرة وصغيرة).",
+  "accountant.viewCount": "العدّ",
+  "accountant.viewReports": "التقارير"
 }
