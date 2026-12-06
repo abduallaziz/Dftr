@@ -121,6 +121,12 @@ export default function MonthlyReport({ token, today, categories }: { token: str
             <Kpi icon={Car} tint="bg-rp-netbg text-rp-net" label={t("monthly.carsNet")} value={<b className="block text-[15px] tabular-nums text-rp-navy sm:text-2xl" dir="ltr">{formatInt(data.cars.net, lang)}</b>} />
           </div>
 
+          {data.count_details && data.count_details.days_with_details === 0 && (
+            <div className="print-keep min-w-0 rounded-xl border border-dashed border-rp-line bg-white p-2.5 sm:p-4" data-testid="count-details-empty">
+              <h3 className="mb-1 flex items-center justify-between gap-1.5 text-sm font-bold text-rp-navy sm:text-base"><span>{t("monthly.countDetails")}</span><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-rp-netbg"><Car className="h-4 w-4" aria-hidden /></span></h3>
+              <p className="text-[11px] text-rp-sub sm:text-sm">{t("monthly.countDetailsEmpty", { all: formatInt(data.count_details.days_total, lang) })}</p>
+            </div>
+          )}
           {data.count_details && data.count_details.days_with_details > 0 && (
             <div className="print-keep min-w-0 rounded-xl border border-rp-line bg-white p-2.5 sm:p-4" data-testid="count-details">
               <h3 className="mb-1 flex items-center justify-between gap-1.5 text-sm font-bold text-rp-navy sm:text-base"><span>{t("monthly.countDetails")}</span><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-rp-netbg"><Car className="h-4 w-4" aria-hidden /></span></h3>
