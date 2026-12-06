@@ -404,5 +404,6 @@
   "accountant.period.morning": "صباحية",
   "accountant.period.evening": "مسائية",
   "accountant.periods": "فترات اليوم",
-  "accountant.menu": "القائمة"
+  "accountant.menu": "القائمة",
+  "accountant.badgeNew": "جديد"
 }

@@ -1,5 +1,5 @@
-import { Fragment, useCallback, useEffect, useRef, useState } from "react";
-import { Armchair, Calculator, CalendarDays, Car, Check, ChevronLeft, ChevronRight, Cog, Droplet, Droplets, Lock, Menu, Minus, Moon, NotebookPen, Pencil, Plus, Sparkles, Sun, TriangleAlert, X, type LucideIcon } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Armchair, Calculator, CalendarDays, Car, CarFront, Check, ChevronLeft, ChevronRight, Droplet, Droplets, FileText, Lock, Menu, Minus, Moon, Pencil, Plus, Sun, TriangleAlert, Wrench, X, type LucideIcon } from "lucide-react";
 import { ErrorBanner } from "../../components/Feedback";
 import { errorMessage, useI18n } from "../../i18n";
 import { addDays } from "../../utils/dates";
@@ -21,11 +21,12 @@ interface Props {
 const MAX_TOTAL = 10000;
 const MAX_NOTES = 30;
 const MAX_NOTE_LEN = 200;
-const ICONS: Record<WashType, LucideIcon> = { full: Sparkles, exterior: Droplets, interior: Armchair, bestum: Cog };
+const ICONS: Record<WashType, LucideIcon> = { full: CarFront, exterior: Car, interior: Armchair, bestum: Wrench };
 const SIZES = ["large", "small"] as const;
 type Size = (typeof SIZES)[number];
 
 // Spacing scale used on this page (Tailwind): 1 = 4px, 2 = 8px, 3 = 12px, 4 = 16px. Cards: rounded-2xl; buttons/inputs: rounded-xl.
+const ROW = "grid grid-cols-[minmax(78px,1.1fr)_1fr_1fr] items-center gap-2 sm:grid-cols-[1.2fr_1fr_1fr] sm:gap-3";
 const CARD = "rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4";
 
 const draftKey = (date: string) => `dftr.count3.${date}`;
@@ -239,16 +240,16 @@ export default function CarsRecorder({ token, today, preset, refreshKey, onSaved
     <section className="space-y-3 pb-40 sm:space-y-4">
       {/* Header: brand + title on one side, status (and the menu) on the other */}
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <h1 className="flex min-w-[11rem] flex-1 items-center gap-3 text-2xl font-extrabold text-navy-900 sm:text-3xl">
-          <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-navy-700 shadow-sm ring-1 ring-slate-200">
-            <Car className="h-7 w-7" aria-hidden />
-            <Droplet className="absolute -end-1 -top-1 h-4 w-4 fill-sky-400 text-sky-500" aria-hidden />
+        <h1 className="flex min-w-max flex-1 items-center gap-2 text-xl font-extrabold text-navy-900 min-[400px]:gap-3 min-[400px]:text-2xl sm:text-3xl">
+          <span className="relative flex h-11 w-11 shrink-0 items-center justify-center text-rp-dark min-[400px]:h-14 min-[400px]:w-14">
+            <CarFront className="h-10 w-10 min-[400px]:h-12 min-[400px]:w-12" strokeWidth={1.8} aria-hidden />
+            <Droplet className="absolute -end-0.5 -top-0.5 h-5 w-5 fill-sky-400 text-sky-500" aria-hidden />
           </span>
-          <span className="truncate">{t("accountant.recordTitle")}</span>
+          <span>{t("accountant.recordTitle")}</span>
         </h1>
         <div className="ms-auto flex shrink-0 items-center gap-2">
           {!loading && (
-            <span className={`flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold sm:text-sm ${locked ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}`} role="status">
+            <span className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-xs font-bold sm:px-3 sm:text-sm ${locked ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}`} role="status">
               {locked ? <Lock className="h-4 w-4" aria-hidden /> : <CalendarDays className="h-4 w-4" aria-hidden />}
               {t(locked ? "accountant.stateConfirmed" : "accountant.stateOpen")}
             </span>
@@ -291,19 +292,24 @@ export default function CarsRecorder({ token, today, preset, refreshKey, onSaved
             })}
           </div>
 
-          <div className="grid grid-cols-[minmax(78px,1.1fr)_1fr_1fr] items-stretch gap-x-2 gap-y-2 sm:grid-cols-[1.2fr_1fr_1fr] sm:gap-x-3" data-period-grid={period}>
-            <span />
-            {SIZES.map((z) => <div key={z} className="rounded-lg bg-sky-50 py-1.5 text-center text-sm font-bold text-sky-900">{t(z === "large" ? "accountant.large" : "accountant.small")}</div>)}
+          <div className="space-y-2" data-period-grid={period}>
+            <div className={`${ROW} px-2`}>
+              <span />
+              {SIZES.map((z) => <div key={z} className="rounded-lg bg-sky-100/70 py-1.5 text-center text-sm font-bold text-sky-900">{t(z === "large" ? "accountant.large" : "accountant.small")}</div>)}
+            </div>
             {WASH_TYPES.map((k) => {
               const Icon = ICONS[k];
               const special = k === "bestum";
               const rowTotal = bd[period][k].large + bd[period][k].small;
               return (
-                <Fragment key={k}>
-                  <div className={`flex min-w-0 items-center gap-2 rounded-xl px-2 py-2 ${special ? "bg-sky-100 text-sky-900" : "bg-slate-50"}`} data-wash={k}>
-                    <Icon className="h-5 w-5 shrink-0 min-[360px]:h-6 min-[360px]:w-6" aria-hidden />
+                <div key={k} className={`${ROW} rounded-2xl p-2 ${special ? "bg-sky-100" : "bg-slate-100/80"}`} data-wash={k}>
+                  <div className={`flex min-w-0 items-center gap-2 ${special ? "text-sky-900" : "text-navy-900"}`}>
+                    <span className="relative shrink-0">
+                      <Icon className="h-6 w-6 sm:h-8 sm:w-8" aria-hidden />
+                      {(k === "full" || k === "exterior") && <Droplets className="absolute -end-1 -top-1.5 h-3.5 w-3.5 text-sky-500" aria-hidden />}
+                    </span>
                     <span className="min-w-0">
-                      <span className="block text-xs font-extrabold leading-tight min-[360px]:text-[13px] sm:text-base">{t(`accountant.wash.${k}`)}</span>
+                      <span className="block text-xs font-extrabold leading-tight min-[360px]:text-sm sm:text-lg">{t(`accountant.wash.${k}`)}</span>
                       <span className="block text-[11px] tabular-nums text-slate-500 sm:text-xs">{t("accountant.rowTotal", { count: formatInt(rowTotal, lang) })}</span>
                     </span>
                   </div>
@@ -311,7 +317,8 @@ export default function CarsRecorder({ token, today, preset, refreshKey, onSaved
                     const value = bd[period][k][z];
                     const label = `${t(`accountant.wash.${k}`)} - ${t(z === "large" ? "accountant.large" : "accountant.small")}`;
                     return (
-                      <div key={z} className={`rounded-xl border p-1.5 text-center shadow-sm sm:p-2 ${special ? "border-sky-300 bg-sky-50" : "border-slate-200 bg-white"}`} data-cell={`${k}-${z}`}>
+                      <div key={z} className={`relative rounded-2xl border bg-white p-1.5 text-center shadow-sm sm:p-2 ${special ? "border-sky-300" : "border-slate-200"}`} data-cell={`${k}-${z}`}>
+                        {special && z === "small" && <span className="absolute -top-2 start-1 rounded-md bg-sky-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">{t("accountant.badgeNew")}</span>}
                         <input
                           type="text"
                           inputMode="numeric"
@@ -321,25 +328,27 @@ export default function CarsRecorder({ token, today, preset, refreshKey, onSaved
                           disabled={locked || loading}
                           onChange={(e) => typed(k, z, e.target.value)}
                           onFocus={(e) => e.target.select()}
-                          className="w-full bg-transparent text-center text-3xl font-extrabold tabular-nums disabled:text-slate-900 sm:text-4xl"
+                          className="w-full bg-transparent text-center text-3xl font-extrabold tabular-nums text-navy-900 disabled:text-navy-900 sm:text-4xl"
                         />
                         {!locked && (
-                          <div className="mt-1 flex gap-1.5">
+                          <div className="mt-0.5 flex gap-1.5">
                             <button type="button" onClick={() => bump(k, z, -1)} disabled={loading || value === 0} aria-label={`${t("accountant.minusOne")}: ${label}`}
-                              className="flex min-h-[44px] flex-1 items-center justify-center rounded-lg border border-slate-300 bg-white active:bg-slate-100 disabled:opacity-40"><Minus className="h-4 w-4" aria-hidden /></button>
+                              className="flex min-h-[44px] flex-1 items-center justify-center rounded-xl border border-slate-300 bg-white active:bg-slate-100 disabled:opacity-40"><Minus className="h-4 w-4" aria-hidden /></button>
                             <button type="button" onClick={() => bump(k, z, 1)} disabled={loading} aria-label={`${t("accountant.plusOne")}: ${label}`} dir="ltr"
-                              className="flex min-h-[44px] flex-[2] items-center justify-center gap-0.5 rounded-lg bg-navy-800 text-lg font-extrabold text-white transition active:scale-95 active:bg-navy-600 disabled:opacity-40"><Plus className="h-4 w-4" aria-hidden />1</button>
+                              className="flex min-h-[44px] flex-[2] items-center justify-center gap-0.5 rounded-xl bg-rp-dark text-lg font-extrabold text-white transition active:scale-95 disabled:opacity-40">+1</button>
                           </div>
                         )}
                       </div>
                     );
                   })}
-                </Fragment>
+                </div>
               );
             })}
-            <div className="flex items-center gap-2 px-2 text-sm font-extrabold text-slate-700"><Calculator className="hidden h-5 w-5 shrink-0 min-[360px]:block" aria-hidden /><span className="truncate">{t("accountant.sumLabel")}</span></div>
-            <div className="rounded-xl bg-slate-100 py-2.5 text-center text-sm font-extrabold tabular-nums" data-testid="sum-large">{t("accountant.largeCount", { count: formatInt(cur.large, lang) })}</div>
-            <div className="rounded-xl bg-slate-100 py-2.5 text-center text-sm font-extrabold tabular-nums" data-testid="sum-small">{t("accountant.smallCount", { count: formatInt(cur.small, lang) })}</div>
+            <div className={`${ROW} rounded-2xl bg-slate-100/80 p-2`}>
+              <div className="flex items-center gap-2 text-sm font-extrabold text-navy-900 sm:text-lg"><Calculator className="hidden h-6 w-6 shrink-0 min-[360px]:block" aria-hidden /><span className="truncate">{t("accountant.sumLabel")}</span></div>
+              <div className="rounded-xl bg-sky-100/70 py-2.5 text-center text-sm font-extrabold tabular-nums sm:text-lg" data-testid="sum-large">{t("accountant.largeCount", { count: formatInt(cur.large, lang) })}</div>
+              <div className="rounded-xl bg-sky-100/70 py-2.5 text-center text-sm font-extrabold tabular-nums sm:text-lg" data-testid="sum-small">{t("accountant.smallCount", { count: formatInt(cur.small, lang) })}</div>
+            </div>
           </div>
         </div>
       ) : (
@@ -354,7 +363,7 @@ export default function CarsRecorder({ token, today, preset, refreshKey, onSaved
 
       {/* Notes */}
       <div className={CARD}>
-        <h2 className="mb-1 flex items-center gap-2 text-base font-extrabold sm:text-lg"><NotebookPen className="h-5 w-5 text-navy-800" aria-hidden />{t("accountant.notes")}</h2>
+        <h2 className="mb-1 flex items-center gap-2 text-base font-extrabold sm:text-lg"><FileText className="h-6 w-6 text-navy-800" aria-hidden />{t("accountant.notes")}</h2>
         {notes.length === 0 && locked && <p className="py-2 text-sm text-slate-500">{t("accountant.notesEmpty")}</p>}
         <ol className="divide-y divide-slate-100">
           {notes.map((n, i) => (
@@ -419,9 +428,9 @@ export default function CarsRecorder({ token, today, preset, refreshKey, onSaved
       {error && <ErrorBanner message={error} />}
 
       {!locked && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-3 pt-3 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] backdrop-blur sm:px-4" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
-          <div className="mx-auto flex max-w-3xl items-center gap-3">
-            <button type="button" onClick={save} disabled={!canSave} className="flex min-h-[56px] shrink-0 items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-6 text-lg font-extrabold text-white shadow transition active:scale-95 disabled:opacity-40 sm:px-9">
+        <div className="fixed inset-x-0 bottom-0 z-30 px-3 sm:px-4" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
+          <div className="mx-auto flex max-w-3xl items-center gap-3 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-[0_8px_24px_rgba(15,33,55,0.15)]">
+            <button type="button" onClick={save} disabled={!canSave} className="flex min-h-[56px] shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-6 text-lg font-extrabold text-white shadow transition active:scale-95 disabled:opacity-40 sm:px-9">
               <Check className="h-6 w-6" aria-hidden /> {busy ? t("common.saving") : t("accountant.recordSave")}
             </button>
             <div className="h-10 w-px shrink-0 bg-slate-200" aria-hidden />
@@ -436,7 +445,7 @@ export default function CarsRecorder({ token, today, preset, refreshKey, onSaved
               </div>
             </div>
           </div>
-          {!loading && dirty.current && day.total > 0 && <p className="mx-auto mt-1 max-w-3xl text-[11px] text-slate-500">{t("accountant.draftSaved")}</p>}
+          {!loading && dirty.current && day.total > 0 && <p className="mx-auto mt-1 max-w-3xl text-center text-[11px] text-slate-500">{t("accountant.draftSaved")}</p>}
         </div>
       )}
     </section>

@@ -404,5 +404,6 @@
   "accountant.period.morning": "Morning",
   "accountant.period.evening": "Evening",
   "accountant.periods": "Periods of the day",
-  "accountant.menu": "Menu"
+  "accountant.menu": "Menu",
+  "accountant.badgeNew": "New"
 }
