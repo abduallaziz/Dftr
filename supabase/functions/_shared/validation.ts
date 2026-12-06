@@ -131,7 +131,11 @@ export function parseDailyUpdate(body: Record<string, unknown>): Result<DailyUpd
 
 export const WASH_TYPES = ["full", "exterior", "interior", "bestum"] as const;
 export type WashType = (typeof WASH_TYPES)[number];
-export type Breakdown = Record<WashType, { large: number; small: number }>;
+export const DAY_PERIODS = ["morning", "evening"] as const;
+export type DayPeriod = (typeof DAY_PERIODS)[number];
+export type WashCounts = Record<WashType, { large: number; small: number }>;
+/** One grid of wash-type counts per period of the day. */
+export type Breakdown = Record<DayPeriod, WashCounts>;
 const MAX_NOTES = 30;
 const MAX_NOTE_LEN = 200;
 
@@ -146,9 +150,9 @@ export interface TotalCarsInput {
   notes?: string[];
 }
 
-export function parseBreakdown(v: unknown): Result<Breakdown> {
+function parseWashCounts(v: unknown): Result<WashCounts> {
   if (typeof v !== "object" || v === null || Array.isArray(v)) return fail("invalid_count");
-  const out = {} as Breakdown;
+  const out = {} as WashCounts;
   for (const k of WASH_TYPES) {
     const cell = (v as Record<string, unknown>)[k];
     if (typeof cell !== "object" || cell === null) return fail("invalid_count");
@@ -157,6 +161,17 @@ export function parseBreakdown(v: unknown): Result<Breakdown> {
     const s = parseCount((cell as Record<string, unknown>).small);
     if (!s.ok) return s;
     out[k] = { large: l.value, small: s.value };
+  }
+  return { ok: true, value: out };
+}
+
+export function parseBreakdown(v: unknown): Result<Breakdown> {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return fail("invalid_count");
+  const out = {} as Breakdown;
+  for (const p of DAY_PERIODS) {
+    const r = parseWashCounts((v as Record<string, unknown>)[p]);
+    if (!r.ok) return r;
+    out[p] = r.value;
   }
   return { ok: true, value: out };
 }
@@ -183,9 +198,11 @@ export function parseTotalCars(body: Record<string, unknown>): Result<TotalCarsI
     if (!notes.ok) return notes;
     let large = 0;
     let small = 0;
-    for (const k of WASH_TYPES) {
-      large += b.value[k].large;
-      small += b.value[k].small;
+    for (const p of DAY_PERIODS) {
+      for (const k of WASH_TYPES) {
+        large += b.value[p][k].large;
+        small += b.value[p][k].small;
+      }
     }
     if (large + small > MAX_COUNT) return fail("invalid_count");
     return { ok: true, value: { date: body.date, total_cars: large + small, large_cars: large, small_cars: small, breakdown: b.value, notes: notes.value } };

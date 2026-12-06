@@ -4,7 +4,7 @@ import { ErrorBanner } from "../../components/Feedback";
 import { errorMessage, useI18n } from "../../i18n";
 import { adminApi } from "../../services/admin";
 import DeleteDayDialog from "./DeleteDayDialog";
-import { PAYMENT_KEYS, WASH_TYPES, type AdminDay } from "../../types";
+import { DAY_PERIODS, PAYMENT_KEYS, WASH_TYPES, type AdminDay } from "../../types";
 
 type Fields = "employee_total_cars" | "total_cars" | "free_large" | "free_small" | "mada" | "visa" | "mastercard" | "cash";
 const COUNTS: Fields[] = ["employee_total_cars", "total_cars", "free_large", "free_small"];
@@ -101,15 +101,23 @@ export default function DayEditor({ token, date, day, onChanged }: { token: stri
       {day.total?.breakdown && (
         <div className="space-y-2 rounded-lg bg-slate-50 p-3 text-sm" data-testid="admin-breakdown">
           <div className="font-semibold">{t("admin.countDetails")}</div>
-          <div className="grid grid-cols-[auto_1fr_1fr] gap-x-4 gap-y-1 tabular-nums">
+          <div className="grid grid-cols-[auto_1fr_1fr_1fr_1fr] gap-x-3 gap-y-1 tabular-nums">
             <span />
-            <span className="font-semibold text-slate-600">{t("accountant.large")}</span>
-            <span className="font-semibold text-slate-600">{t("accountant.small")}</span>
+            {DAY_PERIODS.map((p) => (
+              <span key={p} className="col-span-2 font-semibold text-slate-600">{t(`accountant.period.${p}`)}</span>
+            ))}
+            <span />
+            {DAY_PERIODS.flatMap((p) => [
+              <span key={`${p}-l`} className="text-xs text-slate-500">{t("accountant.large")}</span>,
+              <span key={`${p}-s`} className="text-xs text-slate-500">{t("accountant.small")}</span>,
+            ])}
             {WASH_TYPES.map((k) => (
               <Fragment key={k}>
                 <span>{t(`accountant.wash.${k}`)}</span>
-                <span>{day.total?.breakdown?.[k]?.large ?? 0}</span>
-                <span>{day.total?.breakdown?.[k]?.small ?? 0}</span>
+                {DAY_PERIODS.flatMap((p) => [
+                  <span key={`${p}-l`}>{day.total?.breakdown?.[p]?.[k]?.large ?? 0}</span>,
+                  <span key={`${p}-s`}>{day.total?.breakdown?.[p]?.[k]?.small ?? 0}</span>,
+                ])}
               </Fragment>
             ))}
           </div>

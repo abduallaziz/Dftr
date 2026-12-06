@@ -376,7 +376,7 @@
   "accountant.small": "ছোট",
   "accountant.plusOne": "একটি গাড়ি যোগ করুন",
   "accountant.minusOne": "একটি গাড়ি কমান",
-  "accountant.countTotal": "মোট (বড় + ছোট, ফ্রি সহ)",
+  "accountant.countTotal": "মোট (বড় + ছোট)",
   "accountant.confirmCars": "গণনা নিশ্চিত করবেন? বড় {large} + ছোট {small} = {count}। নিশ্চিত করার পর সংখ্যা বদলানো যাবে না।",
   "accountant.draftSaved": "নিশ্চিত না করা পর্যন্ত গণনা এই ডিভাইসে সংরক্ষিত থাকবে",
   "accountant.noSplit": "এই দিনটি শুধু মোট সংখ্যায় রেকর্ড করা হয়েছে (বড়/ছোট আলাদা নেই)।",
@@ -400,5 +400,9 @@
   "accountant.noteLimit": "নোটের সীমা শেষ",
   "accountant.successConfirmed": "গণনা নিশ্চিত ও সংরক্ষিত হয়েছে",
   "errors.invalid_note": "নোট সঠিক নয় (সর্বোচ্চ ২০০ অক্ষর, সর্বাধিক ৩০টি নোট)।",
-  "admin.countDetails": "ক্যামেরা গণনার বিবরণ"
+  "admin.countDetails": "ক্যামেরা গণনার বিবরণ",
+  "accountant.period.morning": "সকাল",
+  "accountant.period.evening": "সন্ধ্যা",
+  "accountant.periods": "দিনের সময়কাল",
+  "accountant.menu": "মেনু"
 }

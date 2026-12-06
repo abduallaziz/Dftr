@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { BarChart3, Eye, RefreshCw } from "lucide-react";
+import { BarChart3, ClipboardList, Eye, RefreshCw, X } from "lucide-react";
 import LanguageSelector from "../components/LanguageSelector";
 import Pagination from "../components/Pagination";
 import { ErrorBanner, Spinner } from "../components/Feedback";
@@ -34,6 +34,7 @@ export default function AccountantPage({ token }: { token: string }) {
   const [preset, setPreset] = useState<{ date: string; nonce: number } | null>(null);
   // The camera counter mostly just counts: the counting page is the default, reports are one tap away.
   const [view, setView] = useState<"count" | "reports">("count");
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const range = period === "custom" ? custom : rangeFor(period, anchor);
   const rangeInvalid = range.from > range.to;
@@ -75,6 +76,37 @@ export default function AccountantPage({ token }: { token: string }) {
   if ((error instanceof ApiError && error.code === "unauthorized") || initError) return <InvalidLinkPage />;
 
   const pages = daily ? Math.max(1, Math.ceil(daily.total_count / PAGE_SIZE)) : 1;
+
+  if (view === "count") {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-sky-50 via-white to-sky-50">
+        <div className="mx-auto max-w-3xl px-3 pt-4 sm:px-4 sm:pt-6">
+          {businessToday === null ? (
+            <Spinner />
+          ) : (
+            <CarsRecorder key={today} token={token} today={today} preset={preset} refreshKey={refreshKey} onSaved={() => void reload()} onMenu={() => setMenuOpen(true)} />
+          )}
+        </div>
+        {menuOpen && (
+          <div className="fixed inset-0 z-50 bg-black/50" role="dialog" aria-modal="true" aria-label={t("accountant.menu")} onClick={() => setMenuOpen(false)}>
+            <aside className="ms-auto h-full w-80 max-w-[88%] space-y-4 overflow-y-auto bg-white p-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-center justify-between">
+                <span className="text-lg font-extrabold">{t("accountant.menu")}</span>
+                <button type="button" onClick={() => setMenuOpen(false)} aria-label={t("admin.close")} className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200"><X className="h-5 w-5" /></button>
+              </div>
+              <button type="button" onClick={() => { setView("reports"); setMenuOpen(false); }} className="flex w-full items-center gap-3 rounded-xl bg-navy-800 px-4 py-3.5 text-start text-base font-bold text-white">
+                <ClipboardList className="h-5 w-5" aria-hidden /> {t("accountant.viewReports")}
+              </button>
+              <button type="button" onClick={() => void reload()} className="flex w-full items-center gap-3 rounded-xl border border-slate-200 px-4 py-3.5 text-start text-base font-medium">
+                <RefreshCw className="h-5 w-5" aria-hidden /> {t("accountant.refresh")}
+              </button>
+              <LanguageSelector />
+            </aside>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   function onSort(field: "date" | "amount") {
     if (field === sort) setDir((d) => (d === "asc" ? "desc" : "asc"));
@@ -120,7 +152,7 @@ export default function AccountantPage({ token }: { token: string }) {
         ))}
       </div>
 
-      {businessToday !== null && view === "reports" && (
+      {businessToday !== null && (
         <FilterBar
           period={period}
           range={range}
@@ -146,20 +178,16 @@ export default function AccountantPage({ token }: { token: string }) {
         />
       )}
 
-      {businessToday !== null && view === "count" && (
-        <CarsRecorder key={today} token={token} today={today} preset={preset} refreshKey={refreshKey} onSaved={() => void reload()} />
-      )}
-
       {error !== null && <ErrorBanner message={errorMessage(t, error)} onRetry={() => void reload()} />}
       {(businessToday === null || (loading && !summary)) && !error && <Spinner />}
 
-      {view === "reports" && summary && (
+      {summary && (
         <div className={loading ? "opacity-60 transition-opacity" : ""} aria-busy={loading}>
           <SummaryCards summary={summary} categories={categories} showPayments={showPayments} range={range} otherItems={otherItems} />
         </div>
       )}
 
-      {view === "reports" && daily && (
+      {daily && (
         <section className={`space-y-3 ${loading ? "opacity-60" : ""}`}>
           <div className="flex items-baseline justify-between">
             <h2 className="text-lg font-bold">{t("accountant.reportsTitle")}</h2>

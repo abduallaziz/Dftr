@@ -104,7 +104,7 @@
   "accountant.cardActualCars": "Actual cars (total - free)",
   "accountant.colTotalCars": "Accountant count",
   "accountant.colActual": "Actual cars",
-  "accountant.recordTitle": "Record total cars",
+  "accountant.recordTitle": "Record cars",
   "accountant.recordDate": "Day",
   "accountant.recordCount": "Your count from the camera (incl. free)",
   "accountant.recordSave": "Confirm",
@@ -376,7 +376,7 @@
   "accountant.small": "Small",
   "accountant.plusOne": "Add one car",
   "accountant.minusOne": "Remove one car",
-  "accountant.countTotal": "Total (large + small, free included)",
+  "accountant.countTotal": "Total (large + small)",
   "accountant.confirmCars": "Confirm count: large {large} + small {small} = {count}? The numbers cannot be changed after confirming.",
   "accountant.draftSaved": "Your tally is kept on this device until you confirm it",
   "accountant.noSplit": "This day was recorded as a total only (no large/small split).",
@@ -400,5 +400,9 @@
   "accountant.noteLimit": "Note limit reached",
   "accountant.successConfirmed": "Count confirmed and saved",
   "errors.invalid_note": "Invalid note (up to 200 characters, at most 30 notes).",
-  "admin.countDetails": "Camera count details"
+  "admin.countDetails": "Camera count details",
+  "accountant.period.morning": "Morning",
+  "accountant.period.evening": "Evening",
+  "accountant.periods": "Periods of the day",
+  "accountant.menu": "Menu"
 }

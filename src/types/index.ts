@@ -173,13 +173,17 @@ export interface MonthReport {
   net_cash: number; days_with_report: number; entries: number;
 }
 
-/** Wash types the camera counter records, each split by car size. */
+/** Wash types the camera counter records, each split by car size, once per period of the day. */
 export const WASH_TYPES = ["full", "exterior", "interior", "bestum"] as const;
 export type WashType = (typeof WASH_TYPES)[number];
-export type Breakdown = Record<WashType, { large: number; small: number }>;
-export const emptyBreakdown = (): Breakdown => ({
+export const DAY_PERIODS = ["morning", "evening"] as const;
+export type DayPeriod = (typeof DAY_PERIODS)[number];
+export type WashCounts = Record<WashType, { large: number; small: number }>;
+export type Breakdown = Record<DayPeriod, WashCounts>;
+export const emptyWashCounts = (): WashCounts => ({
   full: { large: 0, small: 0 },
   exterior: { large: 0, small: 0 },
   interior: { large: 0, small: 0 },
   bestum: { large: 0, small: 0 },
 });
+export const emptyBreakdown = (): Breakdown => ({ morning: emptyWashCounts(), evening: emptyWashCounts() });
