@@ -78,7 +78,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         // The accountant's own recorded count for a day. It is final as soon as it exists.
         if (!isValidDate(body.date)) return errorResponse(req, "invalid_date", 400);
         const [mine, theirs] = await Promise.all([
-          db.from("daily_totals").select("total_cars, large_cars, small_cars").eq("report_date", body.date).maybeSingle(),
+          db.from("daily_totals").select("total_cars, large_cars, small_cars, breakdown, count_notes").eq("report_date", body.date).maybeSingle(),
           db.from("daily_reports").select("employee_total_cars").eq("report_date", body.date).maybeSingle(),
         ]);
         if (mine.error) throw mine.error;
@@ -86,7 +86,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         const total = mine.data?.total_cars ?? null;
         // Same blind rule as the table: the employee's number is shown only after the accountant recorded theirs.
         const employee = total !== null ? (theirs.data?.employee_total_cars ?? null) : null;
-        return json(req, { total_cars: total, large_cars: mine.data?.large_cars ?? null, small_cars: mine.data?.small_cars ?? null, employee_total_cars: employee, locked: total !== null });
+        return json(req, { total_cars: total, large_cars: mine.data?.large_cars ?? null, small_cars: mine.data?.small_cars ?? null, breakdown: mine.data?.breakdown ?? null, notes: mine.data?.count_notes ?? [], employee_total_cars: employee, locked: total !== null });
       }
 
       case "settings": {
@@ -116,7 +116,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         if (mine) return errorResponse(req, "count_locked", 409);
         // A plain insert (not an upsert): if two requests race, the database rejects the second one.
         const { data, error } = await db.from("daily_totals")
-          .insert({ report_date: r.value.date, total_cars: r.value.total_cars, large_cars: r.value.large_cars ?? null, small_cars: r.value.small_cars ?? null })
+          .insert({ report_date: r.value.date, total_cars: r.value.total_cars, large_cars: r.value.large_cars ?? null, small_cars: r.value.small_cars ?? null, breakdown: r.value.breakdown ?? null, count_notes: r.value.notes ?? [] })
           .select("report_date, total_cars, large_cars, small_cars").single();
         if (error?.code === "23505") return errorResponse(req, "count_locked", 409);
         if (error) throw error;

@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Save, Trash2 } from "lucide-react";
 import { ErrorBanner } from "../../components/Feedback";
 import { errorMessage, useI18n } from "../../i18n";
 import { adminApi } from "../../services/admin";
 import DeleteDayDialog from "./DeleteDayDialog";
-import { PAYMENT_KEYS, type AdminDay } from "../../types";
+import { PAYMENT_KEYS, WASH_TYPES, type AdminDay } from "../../types";
 
 type Fields = "employee_total_cars" | "total_cars" | "free_large" | "free_small" | "mada" | "visa" | "mastercard" | "cash";
 const COUNTS: Fields[] = ["employee_total_cars", "total_cars", "free_large", "free_small"];
@@ -98,6 +98,28 @@ export default function DayEditor({ token, date, day, onChanged }: { token: stri
     <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
       <h2 className="text-lg font-bold">{t("admin.dayTitle")}</h2>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{COUNTS.map(input)}</div>
+      {day.total?.breakdown && (
+        <div className="space-y-2 rounded-lg bg-slate-50 p-3 text-sm" data-testid="admin-breakdown">
+          <div className="font-semibold">{t("admin.countDetails")}</div>
+          <div className="grid grid-cols-[auto_1fr_1fr] gap-x-4 gap-y-1 tabular-nums">
+            <span />
+            <span className="font-semibold text-slate-600">{t("accountant.large")}</span>
+            <span className="font-semibold text-slate-600">{t("accountant.small")}</span>
+            {WASH_TYPES.map((k) => (
+              <Fragment key={k}>
+                <span>{t(`accountant.wash.${k}`)}</span>
+                <span>{day.total?.breakdown?.[k]?.large ?? 0}</span>
+                <span>{day.total?.breakdown?.[k]?.small ?? 0}</span>
+              </Fragment>
+            ))}
+          </div>
+          {(day.total.count_notes ?? []).length > 0 && (
+            <ol className="list-decimal space-y-0.5 ps-5 text-slate-700">
+              {(day.total.count_notes ?? []).map((n, i) => <li key={i}>{n}</li>)}
+            </ol>
+          )}
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{PAYMENT_KEYS.map((k) => input(k))}</div>
       <p className="text-xs text-slate-500">{t("admin.emptyRemoves")}</p>
       {error && <ErrorBanner message={error} />}

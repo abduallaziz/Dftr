@@ -45,7 +45,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         if (!d.ok) return errorResponse(req, d.error, 400);
         const [daily, total, expenses, cats] = await Promise.all([
           db.from("daily_reports").select(DAILY).eq("report_date", d.value).maybeSingle(),
-          db.from("daily_totals").select("report_date, total_cars").eq("report_date", d.value).maybeSingle(),
+          db.from("daily_totals").select("report_date, total_cars, large_cars, small_cars, breakdown, count_notes").eq("report_date", d.value).maybeSingle(),
           db.from("expenses").select(EXP).eq("report_date", d.value).order("created_at", { ascending: true }).limit(1000),
           db.from("expense_categories").select("*").order("sort_order"),
         ]);
@@ -138,7 +138,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
             }
           } else {
             const { data, error } = await db.from("daily_totals")
-              .upsert({ report_date: date, total_cars: e.value.total_cars, large_cars: null, small_cars: null, updated_at: new Date().toISOString() }, { onConflict: "report_date" })
+              .upsert({ report_date: date, total_cars: e.value.total_cars, large_cars: null, small_cars: null, breakdown: null, updated_at: new Date().toISOString() }, { onConflict: "report_date" })
               .select("report_date, total_cars").single();
             if (error) throw error;
             await audit(db, before ? "update" : "insert", "daily_totals", date, before, data);
@@ -175,7 +175,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         if (!d.ok) return errorResponse(req, d.error, 400);
         const [dr, dt, ex] = await Promise.all([
           db.from("daily_reports").select(DAILY).eq("report_date", d.value).maybeSingle(),
-          db.from("daily_totals").select("report_date, total_cars").eq("report_date", d.value).maybeSingle(),
+          db.from("daily_totals").select("report_date, total_cars, large_cars, small_cars, breakdown, count_notes").eq("report_date", d.value).maybeSingle(),
           db.from("expenses").select(EXP).eq("report_date", d.value).order("id", { ascending: true }).limit(5000),
         ]);
         const err = dr.error ?? dt.error ?? ex.error;

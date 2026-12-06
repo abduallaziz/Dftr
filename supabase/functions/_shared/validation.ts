@@ -129,16 +129,67 @@ export function parseDailyUpdate(body: Record<string, unknown>): Result<DailyUpd
   return { ok: true, value: out };
 }
 
+export const WASH_TYPES = ["full", "exterior", "interior", "bestum"] as const;
+export type WashType = (typeof WASH_TYPES)[number];
+export type Breakdown = Record<WashType, { large: number; small: number }>;
+const MAX_NOTES = 30;
+const MAX_NOTE_LEN = 200;
+
 export interface TotalCarsInput {
   date: string;
   total_cars: number;
   /** Present when the counter entered large and small separately (total = large + small). */
   large_cars?: number;
   small_cars?: number;
+  /** Present when the counter used the per-wash-type grid; large/small/total are derived from it. */
+  breakdown?: Breakdown;
+  notes?: string[];
+}
+
+export function parseBreakdown(v: unknown): Result<Breakdown> {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return fail("invalid_count");
+  const out = {} as Breakdown;
+  for (const k of WASH_TYPES) {
+    const cell = (v as Record<string, unknown>)[k];
+    if (typeof cell !== "object" || cell === null) return fail("invalid_count");
+    const l = parseCount((cell as Record<string, unknown>).large);
+    if (!l.ok) return l;
+    const s = parseCount((cell as Record<string, unknown>).small);
+    if (!s.ok) return s;
+    out[k] = { large: l.value, small: s.value };
+  }
+  return { ok: true, value: out };
+}
+
+export function parseCountNotes(v: unknown): Result<string[]> {
+  if (v === undefined) return { ok: true, value: [] };
+  if (!Array.isArray(v) || v.length > MAX_NOTES) return fail("invalid_note");
+  const out: string[] = [];
+  for (const n of v) {
+    if (typeof n !== "string") return fail("invalid_note");
+    const t = n.replace(/\s+/g, " ").trim();
+    if (t.length === 0 || t.length > MAX_NOTE_LEN) return fail("invalid_note");
+    out.push(t);
+  }
+  return { ok: true, value: out };
 }
 
 export function parseTotalCars(body: Record<string, unknown>): Result<TotalCarsInput> {
   if (!isValidDate(body.date)) return fail("invalid_date");
+  if (body.breakdown !== undefined) {
+    const b = parseBreakdown(body.breakdown);
+    if (!b.ok) return b;
+    const notes = parseCountNotes(body.notes);
+    if (!notes.ok) return notes;
+    let large = 0;
+    let small = 0;
+    for (const k of WASH_TYPES) {
+      large += b.value[k].large;
+      small += b.value[k].small;
+    }
+    if (large + small > MAX_COUNT) return fail("invalid_count");
+    return { ok: true, value: { date: body.date, total_cars: large + small, large_cars: large, small_cars: small, breakdown: b.value, notes: notes.value } };
+  }
   if (body.large_cars !== undefined || body.small_cars !== undefined) {
     const l = parseCount(body.large_cars);
     if (!l.ok) return l;

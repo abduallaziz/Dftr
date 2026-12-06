@@ -128,7 +128,14 @@ export interface AdminExpense extends Expense {
 export interface AdminDay {
   today: string;
   daily: DailyReport | null;
-  total: { report_date: string; total_cars: number } | null;
+  total: {
+    report_date: string;
+    total_cars: number;
+    large_cars?: number | null;
+    small_cars?: number | null;
+    breakdown?: Breakdown | null;
+    count_notes?: string[];
+  } | null;
   expenses: AdminExpense[];
   categories: Category[];
 }
@@ -165,3 +172,14 @@ export interface MonthReport {
   expenses_total: number; expenses_cash: number; expenses_card: number;
   net_cash: number; days_with_report: number; entries: number;
 }
+
+/** Wash types the camera counter records, each split by car size. */
+export const WASH_TYPES = ["full", "exterior", "interior", "bestum"] as const;
+export type WashType = (typeof WASH_TYPES)[number];
+export type Breakdown = Record<WashType, { large: number; small: number }>;
+export const emptyBreakdown = (): Breakdown => ({
+  full: { large: 0, small: 0 },
+  exterior: { large: 0, small: 0 },
+  interior: { large: 0, small: 0 },
+  bestum: { large: 0, small: 0 },
+});

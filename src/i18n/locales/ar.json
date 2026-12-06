@@ -383,5 +383,22 @@
   "accountant.viewCount": "العدّ",
   "accountant.viewReports": "التقارير",
   "accountant.stateConfirmed": "مؤكَّد",
-  "accountant.stateOpen": "لم يُؤكَّد بعد"
+  "accountant.stateOpen": "لم يُؤكَّد بعد",
+  "accountant.wash.full": "غسيل كامل",
+  "accountant.wash.exterior": "خارجي فقط",
+  "accountant.wash.interior": "داخلي فقط",
+  "accountant.wash.bestum": "بستم",
+  "accountant.rowTotal": "الإجمالي {count}",
+  "accountant.sumLabel": "المجموع",
+  "accountant.largeCount": "{count} كبيرة",
+  "accountant.smallCount": "{count} صغيرة",
+  "accountant.notes": "ملاحظات",
+  "accountant.notePlaceholder": "اكتب ملاحظة (سطر واحد)…",
+  "accountant.noteAdd": "إضافة",
+  "accountant.noteDelete": "حذف الملاحظة",
+  "accountant.notesEmpty": "لا توجد ملاحظات",
+  "accountant.noteLimit": "بلغت الحد الأقصى للملاحظات",
+  "accountant.successConfirmed": "تم تأكيد العدّ وحفظه",
+  "errors.invalid_note": "الملاحظة غير صالحة (حتى 200 حرف وحد أقصى 30 ملاحظة).",
+  "admin.countDetails": "تفاصيل عدّ الكاميرا"
 }

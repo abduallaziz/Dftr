@@ -383,5 +383,22 @@
   "accountant.viewCount": "গণনা",
   "accountant.viewReports": "রিপোর্ট",
   "accountant.stateConfirmed": "নিশ্চিত",
-  "accountant.stateOpen": "এখনও নিশ্চিত নয়"
+  "accountant.stateOpen": "এখনও নিশ্চিত নয়",
+  "accountant.wash.full": "পূর্ণ ধোয়া",
+  "accountant.wash.exterior": "শুধু বাইরের",
+  "accountant.wash.interior": "শুধু ভিতরের",
+  "accountant.wash.bestum": "বেস্তুম",
+  "accountant.rowTotal": "মোট {count}",
+  "accountant.sumLabel": "মোট",
+  "accountant.largeCount": "{count} বড়",
+  "accountant.smallCount": "{count} ছোট",
+  "accountant.notes": "নোট",
+  "accountant.notePlaceholder": "একটি নোট লিখুন (এক লাইন)…",
+  "accountant.noteAdd": "যোগ করুন",
+  "accountant.noteDelete": "নোট মুছুন",
+  "accountant.notesEmpty": "কোনো নোট নেই",
+  "accountant.noteLimit": "নোটের সীমা শেষ",
+  "accountant.successConfirmed": "গণনা নিশ্চিত ও সংরক্ষিত হয়েছে",
+  "errors.invalid_note": "নোট সঠিক নয় (সর্বোচ্চ ২০০ অক্ষর, সর্বাধিক ৩০টি নোট)।",
+  "admin.countDetails": "ক্যামেরা গণনার বিবরণ"
 }

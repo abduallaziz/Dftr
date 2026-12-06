@@ -45,3 +45,43 @@ describe("parseTotalCars with the large/small split", () => {
     expect(parseTotalCars({ date: "2025-03-01", large_cars: 9000, small_cars: 9000 }).ok).toBe(false);
   });
 });
+
+const BD = {
+  full: { large: 9, small: 14 },
+  exterior: { large: 4, small: 7 },
+  interior: { large: 1, small: 2 },
+  bestum: { large: 6, small: 8 },
+};
+
+describe("parseTotalCars with the per-wash-type breakdown", () => {
+  it("derives large, small and total from the four wash types (bestum included)", () => {
+    const r = parseTotalCars({ date: "2025-03-01", breakdown: BD, notes: ["a", "  b   c "] });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.large_cars).toBe(20);
+    expect(r.value.small_cars).toBe(31);
+    expect(r.value.total_cars).toBe(51);
+    expect(r.value.notes).toEqual(["a", "b c"]);
+  });
+  it("ignores any totals sent next to a breakdown", () => {
+    const r = parseTotalCars({ date: "2025-03-01", breakdown: BD, total_cars: 1, large_cars: 1, small_cars: 1 });
+    expect(r.ok && r.value.total_cars).toBe(51);
+  });
+  it("rejects a missing wash type, a bad cell or a negative count", () => {
+    const { bestum: _omit, ...rest } = BD;
+    expect(parseTotalCars({ date: "2025-03-01", breakdown: rest }).ok).toBe(false);
+    expect(parseTotalCars({ date: "2025-03-01", breakdown: { ...BD, full: { large: -1, small: 0 } } }).ok).toBe(false);
+    expect(parseTotalCars({ date: "2025-03-01", breakdown: { ...BD, full: { large: 1.5, small: 0 } } }).ok).toBe(false);
+    expect(parseTotalCars({ date: "2025-03-01", breakdown: "x" }).ok).toBe(false);
+  });
+  it("rejects a total above the maximum", () => {
+    expect(parseTotalCars({ date: "2025-03-01", breakdown: { ...BD, full: { large: 9000, small: 9000 } } }).ok).toBe(false);
+  });
+  it("validates notes: non-empty text, max 200 chars, max 30", () => {
+    expect(parseTotalCars({ date: "2025-03-01", breakdown: BD, notes: [""] }).ok).toBe(false);
+    expect(parseTotalCars({ date: "2025-03-01", breakdown: BD, notes: ["x".repeat(201)] }).ok).toBe(false);
+    expect(parseTotalCars({ date: "2025-03-01", breakdown: BD, notes: Array(31).fill("x") }).ok).toBe(false);
+    expect(parseTotalCars({ date: "2025-03-01", breakdown: BD, notes: [5] }).ok).toBe(false);
+    expect(parseTotalCars({ date: "2025-03-01", breakdown: BD, notes: Array(30).fill("x") }).ok).toBe(true);
+  });
+});

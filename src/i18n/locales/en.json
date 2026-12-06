@@ -383,5 +383,22 @@
   "accountant.viewCount": "Count",
   "accountant.viewReports": "Reports",
   "accountant.stateConfirmed": "Confirmed",
-  "accountant.stateOpen": "Not confirmed yet"
+  "accountant.stateOpen": "Not confirmed yet",
+  "accountant.wash.full": "Full wash",
+  "accountant.wash.exterior": "Exterior only",
+  "accountant.wash.interior": "Interior only",
+  "accountant.wash.bestum": "Bestum",
+  "accountant.rowTotal": "Total {count}",
+  "accountant.sumLabel": "Total",
+  "accountant.largeCount": "{count} large",
+  "accountant.smallCount": "{count} small",
+  "accountant.notes": "Notes",
+  "accountant.notePlaceholder": "Write a note (one line)…",
+  "accountant.noteAdd": "Add",
+  "accountant.noteDelete": "Delete note",
+  "accountant.notesEmpty": "No notes",
+  "accountant.noteLimit": "Note limit reached",
+  "accountant.successConfirmed": "Count confirmed and saved",
+  "errors.invalid_note": "Invalid note (up to 200 characters, at most 30 notes).",
+  "admin.countDetails": "Camera count details"
 }
