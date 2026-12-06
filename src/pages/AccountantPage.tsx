@@ -80,7 +80,7 @@ export default function AccountantPage({ token }: { token: string }) {
   if (view === "count") {
     return (
       <div className="min-h-screen bg-gradient-to-b from-[#E8F0FB] via-[#F4F8FD] to-[#E8F0FB]">
-        <div className="mx-auto max-w-3xl px-3 pt-4 sm:px-4 sm:pt-6">
+        <div className="mx-auto max-w-3xl px-3 pt-4 sm:px-4 sm:pt-6 lg:max-w-xl lg:pt-5">
           {businessToday === null ? (
             <Spinner />
           ) : (
