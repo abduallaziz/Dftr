@@ -94,3 +94,25 @@ describe("parseTotalCars with the per-wash-type breakdown", () => {
     expect(parseTotalCars({ date: "2025-03-01", breakdown: BD, notes: Array(30).fill("x") }).ok).toBe(true);
   });
 });
+
+describe("the bestum_full wash type", () => {
+  const P = {
+    full: { large: 1, small: 1 }, exterior: { large: 0, small: 0 }, interior: { large: 0, small: 0 }, bestum: { large: 2, small: 2 },
+  };
+  it("is added to large, small and total", () => {
+    const r = parseTotalCars({ date: "2025-03-01", breakdown: { morning: { ...P, bestum_full: { large: 4, small: 6 } }, evening: { ...P, bestum_full: { large: 1, small: 0 } } } });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.large_cars).toBe(2 * (1 + 2) + 4 + 1);
+    expect(r.value.small_cars).toBe(2 * (1 + 2) + 6 + 0);
+    expect(r.value.total_cars).toBe(r.value.large_cars! + r.value.small_cars!);
+  });
+  it("is read as zero from an older page that does not send it", () => {
+    const r = parseTotalCars({ date: "2025-03-01", breakdown: { morning: P, evening: P } });
+    expect(r.ok && r.value.total_cars).toBe(12);
+    expect(r.ok && r.value.breakdown?.morning.bestum_full).toEqual({ large: 0, small: 0 });
+  });
+  it("rejects a bad bestum_full cell", () => {
+    expect(parseTotalCars({ date: "2025-03-01", breakdown: { morning: { ...P, bestum_full: { large: -1, small: 0 } }, evening: P } }).ok).toBe(false);
+  });
+});

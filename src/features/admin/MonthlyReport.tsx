@@ -139,7 +139,7 @@ export default function MonthlyReport({ token, today, categories }: { token: str
                 </dl>
                 <dl className="divide-y divide-rp-line">
                   <div className="pb-1 text-[11px] font-semibold text-rp-sub">{t("monthly.byType")}</div>
-                  {(["full", "exterior", "interior", "bestum"] as const).map((k) => (
+                  {(["full", "exterior", "interior", "bestum", "bestum_full"] as const).map((k) => (
                     <Row key={k} label={<span>{t(`accountant.wash.${k}`)} <span className="text-rp-sub">({t("accountant.largeCount", { count: formatInt(data.count_details!.by_type[k].large, lang) })} · {t("accountant.smallCount", { count: formatInt(data.count_details!.by_type[k].small, lang) })})</span></span>} value={<Num v={data.count_details!.by_type[k].total} lang={lang} />} />
                   ))}
                 </dl>

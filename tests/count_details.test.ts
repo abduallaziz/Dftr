@@ -10,6 +10,15 @@ const day = (m: number, e: number) => ({
   },
 });
 
+describe("buildCountDetails with bestum_full", () => {
+  it("adds the full-bestum cells to its own type and to the totals", () => {
+    const d = buildCountDetails([{ breakdown: { morning: { bestum_full: { large: 3, small: 4 } }, evening: { bestum_full: { large: 1, small: 1 }, full: { large: 2, small: 0 } } } }]);
+    expect(d.by_type.bestum_full).toEqual({ large: 4, small: 5, total: 9 });
+    expect(d.total).toBe(11);
+    expect(Object.values(d.by_type).reduce((a, x) => a + x.total, 0)).toBe(d.total);
+  });
+});
+
 describe("buildCountDetails", () => {
   it("sums sizes, wash types and periods over several days", () => {
     const d = buildCountDetails([day(1, 2), day(3, 4)]);

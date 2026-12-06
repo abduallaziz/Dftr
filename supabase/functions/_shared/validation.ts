@@ -129,7 +129,7 @@ export function parseDailyUpdate(body: Record<string, unknown>): Result<DailyUpd
   return { ok: true, value: out };
 }
 
-export const WASH_TYPES = ["full", "exterior", "interior", "bestum"] as const;
+export const WASH_TYPES = ["full", "exterior", "interior", "bestum", "bestum_full"] as const;
 export type WashType = (typeof WASH_TYPES)[number];
 export const DAY_PERIODS = ["morning", "evening"] as const;
 export type DayPeriod = (typeof DAY_PERIODS)[number];
@@ -155,6 +155,11 @@ function parseWashCounts(v: unknown): Result<WashCounts> {
   const out = {} as WashCounts;
   for (const k of WASH_TYPES) {
     const cell = (v as Record<string, unknown>)[k];
+    // bestum_full was added later: an older page that does not send it counts as zero for it.
+    if (cell === undefined && k === "bestum_full") {
+      out[k] = { large: 0, small: 0 };
+      continue;
+    }
     if (typeof cell !== "object" || cell === null) return fail("invalid_count");
     const l = parseCount((cell as Record<string, unknown>).large);
     if (!l.ok) return l;

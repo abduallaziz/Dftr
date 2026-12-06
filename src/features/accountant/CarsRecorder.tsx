@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Armchair, Calculator, CalendarDays, Car, CarFront, Check, ChevronLeft, ChevronRight, ClipboardList, Copy, Droplet, Droplets, FileText, Lock, Menu, Minus, Moon, Pencil, Plus, Sun, TriangleAlert, Wrench, X, type LucideIcon } from "lucide-react";
+import { Armchair, Calculator, CalendarDays, Car, CarFront, Check, ChevronLeft, ChevronRight, ClipboardList, Copy, Droplet, Droplets, FileText, Lock, Menu, Minus, Moon, Pencil, Plus, Sparkles, Sun, TriangleAlert, Wrench, X, type LucideIcon } from "lucide-react";
 import { ErrorBanner } from "../../components/Feedback";
 import { errorMessage, useI18n } from "../../i18n";
 import { addDays } from "../../utils/dates";
@@ -22,7 +22,7 @@ interface Props {
 const MAX_TOTAL = 10000;
 const MAX_NOTES = 30;
 const MAX_NOTE_LEN = 200;
-const ICONS: Record<WashType, LucideIcon> = { full: CarFront, exterior: Car, interior: Armchair, bestum: Wrench };
+const ICONS: Record<WashType, LucideIcon> = { full: CarFront, exterior: Car, interior: Armchair, bestum: Wrench, bestum_full: Wrench };
 const SIZES = ["large", "small"] as const;
 type Size = (typeof SIZES)[number];
 
@@ -346,7 +346,7 @@ export default function CarsRecorder({ token, today, preset, refreshKey, onSaved
             </div>
             {WASH_TYPES.map((k) => {
               const Icon = ICONS[k];
-              const special = k === "bestum";
+              const special = k === "bestum" || k === "bestum_full";
               const rowTotal = bd[period][k].large + bd[period][k].small;
               return (
                 <div key={k} className={`${ROW} rounded-2xl p-2 ${special ? "bg-sky-100" : "bg-slate-100/80"}`} data-wash={k}>
@@ -354,6 +354,7 @@ export default function CarsRecorder({ token, today, preset, refreshKey, onSaved
                     <span className="relative shrink-0">
                       <Icon className="h-6 w-6 sm:h-8 sm:w-8" aria-hidden />
                       {(k === "full" || k === "exterior") && <Droplets className="absolute -end-1 -top-1.5 h-3.5 w-3.5 text-sky-500" aria-hidden />}
+                      {k === "bestum_full" && <Sparkles className="absolute -end-1.5 -top-1.5 h-3.5 w-3.5 text-sky-500" aria-hidden />}
                     </span>
                     <span className="min-w-0">
                       <span className="block text-xs font-extrabold leading-tight min-[360px]:text-sm sm:text-lg lg:text-sm">{t(`accountant.wash.${k}`)}</span>
@@ -365,7 +366,7 @@ export default function CarsRecorder({ token, today, preset, refreshKey, onSaved
                     const label = `${t(`accountant.wash.${k}`)} - ${t(z === "large" ? "accountant.large" : "accountant.small")}`;
                     return (
                       <div key={z} className={`relative rounded-2xl border bg-white p-1.5 text-center shadow-sm sm:p-2 ${special ? "border-sky-300" : "border-slate-200"}`} data-cell={`${k}-${z}`}>
-                        {special && z === "small" && <span className="absolute -top-2 start-1 rounded-md bg-sky-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">{t("accountant.badgeNew")}</span>}
+                        {k === "bestum_full" && z === "small" && <span className="absolute -top-2 start-1 rounded-md bg-sky-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">{t("accountant.badgeNew")}</span>}
                         <input
                           type="text"
                           inputMode="numeric"

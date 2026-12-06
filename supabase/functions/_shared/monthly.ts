@@ -99,7 +99,7 @@ export function buildMonthReport(days: DailyRow[], expenses: ExpenseRow[], order
 
 // ---- Camera counter details (large / small, wash type, period) -------------------------------------------------------
 
-export const COUNT_WASH_TYPES = ["full", "exterior", "interior", "bestum"] as const;
+export const COUNT_WASH_TYPES = ["full", "exterior", "interior", "bestum", "bestum_full"] as const;
 export const COUNT_PERIODS = ["morning", "evening"] as const;
 export interface CountRow { report_date?: string; total_cars?: number | null; breakdown?: unknown }
 export interface SizeTotals { large: number; small: number; total: number }
@@ -122,7 +122,7 @@ export function buildCountDetails(rows: CountRow[]): CountDetails {
   const zero = (): SizeTotals => ({ large: 0, small: 0, total: 0 });
   const out: CountDetails = {
     days_with_details: 0, days_total: rows.length, large: 0, small: 0, total: 0,
-    by_type: { full: zero(), exterior: zero(), interior: zero(), bestum: zero() },
+    by_type: { full: zero(), exterior: zero(), interior: zero(), bestum: zero(), bestum_full: zero() },
     by_period: { morning: zero(), evening: zero() },
   };
   for (const r of rows) {

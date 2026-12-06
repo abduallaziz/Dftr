@@ -168,7 +168,7 @@ export interface CountDetails {
   large: number;
   small: number;
   total: number;
-  by_type: Record<"full" | "exterior" | "interior" | "bestum", SizeTotals>;
+  by_type: Record<"full" | "exterior" | "interior" | "bestum" | "bestum_full", SizeTotals>;
   by_period: Record<"morning" | "evening", SizeTotals>;
 }
 
@@ -187,7 +187,7 @@ export interface MonthReport {
 }
 
 /** Wash types the camera counter records, each split by car size, once per period of the day. */
-export const WASH_TYPES = ["full", "exterior", "interior", "bestum"] as const;
+export const WASH_TYPES = ["full", "exterior", "interior", "bestum", "bestum_full"] as const;
 export type WashType = (typeof WASH_TYPES)[number];
 export const DAY_PERIODS = ["morning", "evening"] as const;
 export type DayPeriod = (typeof DAY_PERIODS)[number];
@@ -198,5 +198,6 @@ export const emptyWashCounts = (): WashCounts => ({
   exterior: { large: 0, small: 0 },
   interior: { large: 0, small: 0 },
   bestum: { large: 0, small: 0 },
+  bestum_full: { large: 0, small: 0 },
 });
 export const emptyBreakdown = (): Breakdown => ({ morning: emptyWashCounts(), evening: emptyWashCounts() });

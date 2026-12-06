@@ -430,5 +430,6 @@
   "monthly.byPeriod": "By period",
   "monthly.countTotal": "Total",
   "monthly.countDetailsDays": "Based on {with} days with details, out of {all} days counted by the camera. Days recorded as a total only are not included.",
-  "monthly.countDetailsEmpty": "No days with details (size, wash type, period) in this period. Details appear once the camera counter confirms a day with the new counting page. Days counted by the camera in this period: {all}."
+  "monthly.countDetailsEmpty": "No days with details (size, wash type, period) in this period. Details appear once the camera counter confirms a day with the new counting page. Days counted by the camera in this period: {all}.",
+  "accountant.wash.bestum_full": "Full bestum"
 }
