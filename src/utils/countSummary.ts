@@ -76,6 +76,13 @@ export function buildCountSummary({ lang, date, confirmedAt, breakdown, notes, f
     if (free.small > 0) rows.push(`• ${t("summary.freeSmall")}: ${n(free.small)}`);
     rows.push(`• ${t("summary.freeTotal")}: ${n(free.large + free.small)}`);
     blocks.push(rows);
+    // The real figure: the camera count minus the free washes, per size (never below zero).
+    const netLarge = Math.max(0, dayLarge - free.large);
+    const netSmall = Math.max(0, daySmall - free.small);
+    const net = [`✅ ${t("summary.net", { total: n(netLarge + netSmall) })}`];
+    const netSplit = sizes(netLarge, netSmall);
+    if (netSplit) net.push(netSplit);
+    blocks.push(net);
   }
 
   if (notes.length > 0) blocks.push([`📝 ${t("summary.notes")}`, ...notes.map((note, i) => `${n(i + 1)}. ${note}`)]);

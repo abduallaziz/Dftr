@@ -423,6 +423,7 @@
   "summary.freeLarge": "Free large",
   "summary.freeSmall": "Free small",
   "summary.freeTotal": "Total free",
+  "summary.net": "Actual total after free: {total} cars",
   "summary.notes": "Notes",
   "summary.cardTitle": "Day summary",
   "summary.copy": "Copy summary",

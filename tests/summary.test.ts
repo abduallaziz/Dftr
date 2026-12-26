@@ -65,7 +65,7 @@ describe("buildCountSummary (ar)", () => {
     expect(f).toContain("🎁 الغسيل المجاني\n• مجاني كبيرة: 3\n• إجمالي المجاني: 3");
     expect(f).not.toContain("مجاني صغيرة");
     const g = buildCountSummary({ lang: "ar", date: "2026-12-06", confirmedAt: null, breakdown: bd(), notes: [], free: { large: 2, small: 4 } });
-    expect(g).toContain("• مجاني كبيرة: 2\n• مجاني صغيرة: 4\n• إجمالي المجاني: 6");
+    expect(g).toContain("• مجاني كبيرة: 2\n• مجاني صغيرة: 4\n• إجمالي المجاني: 6\n\n✅ الإجمالي الفعلي بعد المجاني: 55 سيارة\nكبيرة 24 | صغيرة 31");
   });
   it("numbers the notes and omits the section when there are none", () => {
     expect(text).toContain("📝 ملاحظات\n1. سيارة كبيرة دخلت مرتين\n2. الكاميرا متوقفة");

@@ -423,6 +423,7 @@
   "summary.freeLarge": "مجاني كبيرة",
   "summary.freeSmall": "مجاني صغيرة",
   "summary.freeTotal": "إجمالي المجاني",
+  "summary.net": "الإجمالي الفعلي بعد المجاني: {total} سيارة",
   "summary.notes": "ملاحظات",
   "summary.cardTitle": "ملخص اليوم",
   "summary.copy": "نسخ الملخص",
