@@ -111,6 +111,7 @@ export default function CarsRecorder({ token, today, preset, refreshKey, onSaved
   const [saved, setSaved] = useState<{ total: number; large: number | null; small: number | null; hasBreakdown: boolean } | null>(null);
   const [locked, setLocked] = useState(false);
   const [employeeCount, setEmployeeCount] = useState<number | null>(null);
+  const [free, setFree] = useState<{ large: number; small: number } | null>(null);
   const [confirmedAt, setConfirmedAt] = useState<string | null>(null);
   const [copied, setCopied] = useState<"ok" | "fail" | null>(null);
   const [loading, setLoading] = useState(true);
@@ -136,6 +137,7 @@ export default function CarsRecorder({ token, today, preset, refreshKey, onSaved
       setSaved(r.total_cars === null ? null : { total: r.total_cars, large: r.large_cars, small: r.small_cars, hasBreakdown: r.breakdown != null });
       setLocked(r.locked);
       setEmployeeCount(r.employee_total_cars);
+      setFree(r.locked && r.free_large != null && r.free_small != null ? { large: r.free_large, small: r.free_small } : null);
       setConfirmedAt(r.locked ? r.confirmed_at : null);
       if (r.locked) {
         setBd(readBreakdown(r.breakdown));
@@ -236,8 +238,8 @@ export default function CarsRecorder({ token, today, preset, refreshKey, onSaved
 
   // The summary is built from what is stored (not from the screen), so it is identical every time the day is reopened.
   const summary = useMemo(
-    () => (locked && saved?.hasBreakdown ? buildCountSummary({ lang, date, confirmedAt, breakdown: bd, notes }) : null),
-    [locked, saved?.hasBreakdown, lang, date, confirmedAt, bd, notes],
+    () => (locked && saved?.hasBreakdown ? buildCountSummary({ lang, date, confirmedAt, breakdown: bd, notes, free }) : null),
+    [locked, saved?.hasBreakdown, lang, date, confirmedAt, bd, notes, free],
   );
   async function copySummary() {
     if (!summary) return;

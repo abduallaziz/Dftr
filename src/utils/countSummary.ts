@@ -9,6 +9,8 @@ interface Input {
   confirmedAt: string | null;
   breakdown: Breakdown;
   notes: string[];
+  /** The employee's recorded free washes for the day (null/absent = none known). */
+  free?: { large: number; small: number } | null;
 }
 
 const sums = (c: WashCounts) => {
@@ -21,45 +23,61 @@ const sums = (c: WashCounts) => {
   return { large, small, total: large + small };
 };
 
-/** The plain-text day summary the counter copies after confirming (made to be pasted into a chat). */
-export function buildCountSummary({ lang, date, confirmedAt, breakdown, notes }: Input): string {
+/** The plain-text day summary the counter copies after confirming (made to be pasted into a chat).
+ *  Zero values are never printed: a zero size is dropped from its row, a zero row from its section, and a section with
+ *  nothing in it (title, icon and spacing included) is left out entirely. */
+export function buildCountSummary({ lang, date, confirmedAt, breakdown, notes, free }: Input): string {
   const t = (key: string, params?: Record<string, string | number>) => translate(lang, key, params);
   const n = (v: number) => formatInt(v, lang);
-  const lines: string[] = [];
+  /** "Large 9 | Small 14", leaving out whichever size is zero. */
+  const sizes = (large: number, small: number) =>
+    [large > 0 ? t("summary.sizeLarge", { n: n(large) }) : "", small > 0 ? t("summary.sizeSmall", { n: n(small) }) : ""].filter(Boolean).join(" | ");
+  const withTotal = (key: string, large: number, small: number) => t(key, { total: n(large + small), sizes: sizes(large, small) });
+  const blocks: string[][] = [];
 
-  lines.push(`🚗 ${t("summary.title")}`);
-  lines.push(`📅 ${formatDate(date, lang, { weekday: true })}`);
-  if (confirmedAt) lines.push(`🕒 ${t("summary.confirmedAt", { time: formatClock(confirmedAt, lang) })}`);
+  const head = [`🚗 ${t("summary.title")}`, `📅 ${formatDate(date, lang, { weekday: true })}`];
+  if (confirmedAt) head.push(`🕒 ${t("summary.confirmedAt", { time: formatClock(confirmedAt, lang) })}`);
+  blocks.push(head);
 
   for (const p of DAY_PERIODS) {
-    const icon = p === "morning" ? "☀️" : "🌙";
-    lines.push("", `${icon} ${t(`summary.${p}`)}`);
-    for (const k of WASH_TYPES) {
-      lines.push(`• ${t(`accountant.wash.${k}`)}: ${t("summary.row", { large: n(breakdown[p][k].large), small: n(breakdown[p][k].small) })}`);
-    }
+    const rows = WASH_TYPES.filter((k) => breakdown[p][k].large + breakdown[p][k].small > 0).map(
+      (k) => `• ${t(`accountant.wash.${k}`)}: ${sizes(breakdown[p][k].large, breakdown[p][k].small)}`,
+    );
+    if (rows.length === 0) continue;
     const s = sums(breakdown[p]);
-    lines.push(t("summary.periodSum", { large: n(s.large), small: n(s.small), total: n(s.total) }));
+    blocks.push([`${p === "morning" ? "☀️" : "🌙"} ${t(`summary.${p}`)}`, ...rows, withTotal("summary.periodSum", s.large, s.small)]);
   }
 
-  // Whole day: totals by size, then by wash type (both periods together), then the final figure.
+  // Whole day: by size, then by wash type (both periods together), then the final figure.
   const byType = WASH_TYPES.map((k) => {
     const large = DAY_PERIODS.reduce((a, p: DayPeriod) => a + breakdown[p][k].large, 0);
     const small = DAY_PERIODS.reduce((a, p: DayPeriod) => a + breakdown[p][k].small, 0);
-    return { k, large, small, total: large + small };
+    return { k, large, small };
   });
   const dayLarge = byType.reduce((a, x) => a + x.large, 0);
   const daySmall = byType.reduce((a, x) => a + x.small, 0);
-  lines.push("", `📊 ${t("summary.dayTotal")}`);
-  lines.push(`• ${t("summary.allLarge")}: ${n(dayLarge)}`);
-  lines.push(`• ${t("summary.allSmall")}: ${n(daySmall)}`);
-  lines.push("", t("summary.byType"));
-  for (const x of byType) lines.push(`• ${t(`accountant.wash.${x.k}`)}: ${t("summary.typeRow", { total: n(x.total), large: n(x.large), small: n(x.small) })}`);
-  lines.push("", `✅ ${t("summary.final", { total: n(dayLarge + daySmall) })}`);
-  lines.push(t("summary.finalSplit", { large: n(dayLarge), small: n(daySmall) }));
+  const day: string[] = [];
+  if (dayLarge > 0) day.push(`• ${t("summary.allLarge")}: ${n(dayLarge)}`);
+  if (daySmall > 0) day.push(`• ${t("summary.allSmall")}: ${n(daySmall)}`);
+  if (day.length > 0) blocks.push([`📊 ${t("summary.dayTotal")}`, ...day]);
 
-  if (notes.length > 0) {
-    lines.push("", `📝 ${t("summary.notes")}`);
-    notes.forEach((note, i) => lines.push(`${n(i + 1)}. ${note}`));
+  const types = byType.filter((x) => x.large + x.small > 0).map((x) => `• ${t(`accountant.wash.${x.k}`)}: ${withTotal("summary.typeRow", x.large, x.small)}`);
+  if (types.length > 0) blocks.push([t("summary.byType"), ...types]);
+
+  const final = [`✅ ${t("summary.final", { total: n(dayLarge + daySmall) })}`];
+  const split = sizes(dayLarge, daySmall);
+  if (split) final.push(split);
+  blocks.push(final);
+
+  // Free washes are the employee's record (separate from the camera count); shown only when there are some.
+  if (free && free.large + free.small > 0) {
+    const rows = [`🎁 ${t("summary.freeTitle")}`];
+    if (free.large > 0) rows.push(`• ${t("summary.freeLarge")}: ${n(free.large)}`);
+    if (free.small > 0) rows.push(`• ${t("summary.freeSmall")}: ${n(free.small)}`);
+    rows.push(`• ${t("summary.freeTotal")}: ${n(free.large + free.small)}`);
+    blocks.push(rows);
   }
-  return lines.join("\n");
+
+  if (notes.length > 0) blocks.push([`📝 ${t("summary.notes")}`, ...notes.map((note, i) => `${n(i + 1)}. ${note}`)]);
+  return blocks.map((b) => b.join("\n")).join("\n\n");
 }

@@ -79,14 +79,14 @@ Deno.serve(async (req: Request): Promise<Response> => {
         if (!isValidDate(body.date)) return errorResponse(req, "invalid_date", 400);
         const [mine, theirs] = await Promise.all([
           db.from("daily_totals").select("total_cars, large_cars, small_cars, breakdown, count_notes, updated_at").eq("report_date", body.date).maybeSingle(),
-          db.from("daily_reports").select("employee_total_cars").eq("report_date", body.date).maybeSingle(),
+          db.from("daily_reports").select("employee_total_cars, free_large, free_small").eq("report_date", body.date).maybeSingle(),
         ]);
         if (mine.error) throw mine.error;
         if (theirs.error) throw theirs.error;
         const total = mine.data?.total_cars ?? null;
         // Same blind rule as the table: the employee's number is shown only after the accountant recorded theirs.
         const employee = total !== null ? (theirs.data?.employee_total_cars ?? null) : null;
-        return json(req, { total_cars: total, large_cars: mine.data?.large_cars ?? null, small_cars: mine.data?.small_cars ?? null, breakdown: mine.data?.breakdown ?? null, notes: mine.data?.count_notes ?? [], confirmed_at: mine.data?.updated_at ?? null, employee_total_cars: employee, locked: total !== null });
+        return json(req, { total_cars: total, large_cars: mine.data?.large_cars ?? null, small_cars: mine.data?.small_cars ?? null, breakdown: mine.data?.breakdown ?? null, notes: mine.data?.count_notes ?? [], confirmed_at: mine.data?.updated_at ?? null, employee_total_cars: employee, free_large: total !== null ? (theirs.data?.free_large ?? 0) : null, free_small: total !== null ? (theirs.data?.free_small ?? 0) : null, locked: total !== null });
       }
 
       case "settings": {
