@@ -34,9 +34,13 @@ export function buildCountSummary({ lang, date, confirmedAt, breakdown, notes, f
     [large > 0 ? t("summary.sizeLarge", { n: n(large) }) : "", small > 0 ? t("summary.sizeSmall", { n: n(small) }) : ""].filter(Boolean).join(" | ");
   const withTotal = (key: string, large: number, small: number) => t(key, { total: n(large + small), sizes: sizes(large, small) });
   const blocks: string[][] = [];
+  /** "text (Large 9 | Small 14)", leaving the brackets out when nothing is left to show. */
+  const withSizes = (text: string, large: number, small: number) => {
+    const z = sizes(large, small);
+    return z ? `${text} (${z})` : text;
+  };
 
-  const head = [`🚗 ${t("summary.title")}`, `📅 ${formatDate(date, lang, { weekday: true })}`];
-  if (confirmedAt) head.push(`🕒 ${t("summary.confirmedAt", { time: formatClock(confirmedAt, lang) })}`);
+  const head = [`🚗 ${t("summary.title")}`, `📅 ${formatDate(date, lang, { weekday: true })}${confirmedAt ? `  |  🕒 ${formatClock(confirmedAt, lang)}` : ""}`];
   blocks.push(head);
 
   for (const p of DAY_PERIODS) {
@@ -44,11 +48,10 @@ export function buildCountSummary({ lang, date, confirmedAt, breakdown, notes, f
       (k) => `• ${t(`accountant.wash.${k}`)}: ${sizes(breakdown[p][k].large, breakdown[p][k].small)}`,
     );
     if (rows.length === 0) continue;
-    const s = sums(breakdown[p]);
-    blocks.push([`${p === "morning" ? "☀️" : "🌙"} ${t(`summary.${p}`)}`, ...rows, withTotal("summary.periodSum", s.large, s.small)]);
+    blocks.push([`${p === "morning" ? "☀️" : "🌙"} ${t(`summary.${p}`)} (${n(sums(breakdown[p]).total)})`, ...rows]);
   }
 
-  // Whole day: by size, then by wash type (both periods together), then the final figure.
+  // Whole day: by wash type (both periods together), then the final figures.
   const byType = WASH_TYPES.map((k) => {
     const large = DAY_PERIODS.reduce((a, p: DayPeriod) => a + breakdown[p][k].large, 0);
     const small = DAY_PERIODS.reduce((a, p: DayPeriod) => a + breakdown[p][k].small, 0);
@@ -56,34 +59,20 @@ export function buildCountSummary({ lang, date, confirmedAt, breakdown, notes, f
   });
   const dayLarge = byType.reduce((a, x) => a + x.large, 0);
   const daySmall = byType.reduce((a, x) => a + x.small, 0);
-  const day: string[] = [];
-  if (dayLarge > 0) day.push(`• ${t("summary.allLarge")}: ${n(dayLarge)}`);
-  if (daySmall > 0) day.push(`• ${t("summary.allSmall")}: ${n(daySmall)}`);
-  if (day.length > 0) blocks.push([`📊 ${t("summary.dayTotal")}`, ...day]);
 
   const types = byType.filter((x) => x.large + x.small > 0).map((x) => `• ${t(`accountant.wash.${x.k}`)}: ${withTotal("summary.typeRow", x.large, x.small)}`);
-  if (types.length > 0) blocks.push([t("summary.byType"), ...types]);
+  if (types.length > 0) blocks.push([`📊 ${t("summary.byType")}`, ...types]);
 
-  const final = [`✅ ${t("summary.final", { total: n(dayLarge + daySmall) })}`];
-  const split = sizes(dayLarge, daySmall);
-  if (split) final.push(split);
-  blocks.push(final);
-
+  const totals = ["━━━━━━━━━━", withSizes(`✅ ${t("summary.final", { total: n(dayLarge + daySmall) })}`, dayLarge, daySmall)];
   // Free washes are the employee's record (separate from the camera count); shown only when there are some.
   if (free && free.large + free.small > 0) {
-    const rows = [`🎁 ${t("summary.freeTitle")}`];
-    if (free.large > 0) rows.push(`• ${t("summary.freeLarge")}: ${n(free.large)}`);
-    if (free.small > 0) rows.push(`• ${t("summary.freeSmall")}: ${n(free.small)}`);
-    rows.push(`• ${t("summary.freeTotal")}: ${n(free.large + free.small)}`);
-    blocks.push(rows);
+    totals.push(withSizes(`🎁 ${t("summary.freeLine", { total: n(free.large + free.small) })}`, free.large, free.small));
     // The real figure: the camera count minus the free washes, per size (never below zero).
     const netLarge = Math.max(0, dayLarge - free.large);
     const netSmall = Math.max(0, daySmall - free.small);
-    const net = [`✅ ${t("summary.net", { total: n(netLarge + netSmall) })}`];
-    const netSplit = sizes(netLarge, netSmall);
-    if (netSplit) net.push(netSplit);
-    blocks.push(net);
+    totals.push(withSizes(`🟰 ${t("summary.net", { total: n(netLarge + netSmall) })}`, netLarge, netSmall));
   }
+  blocks.push(totals);
 
   if (notes.length > 0) blocks.push([`📝 ${t("summary.notes")}`, ...notes.map((note, i) => `${n(i + 1)}. ${note}`)]);
   return blocks.map((b) => b.join("\n")).join("\n\n");
