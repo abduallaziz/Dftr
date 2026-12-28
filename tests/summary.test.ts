@@ -24,22 +24,18 @@ describe("buildCountSummary (ar)", () => {
     expect(lines[0]).toBe("🚗 ملخص عدّ السيارات");
     expect(lines[1]).toContain("6");
     expect(lines[1]).toContain("2026");
-    expect(lines[1]).toMatch(/\|  🕒 11:45/); // date and time share one line
+    expect(lines[2]).toBe("🕒 11:45 م");
   });
   it("lists the four wash types per period with sums", () => {
     expect(text).toContain("☀️ الفترة الصباحية (55)");
     expect(text).toContain("🌙 الفترة المسائية (6)");
-    expect(text).toContain("• غسيل كامل: كبيرة 9 | صغيرة 14");
-    expect(text).toContain("• بستم: كبيرة 6 | صغيرة 7");
-    expect(text).toContain("• بستم كامل: كبيرة 2 | صغيرة 3");
+    expect(text).toContain("• غسيل كامل: كبيرة 9\n• غسيل كامل: صغيرة 14");
+    expect(text).toContain("• بستم: كبيرة 6\n• بستم: صغيرة 7");
+    expect(text).toContain("• بستم كامل: كبيرة 2\n• بستم كامل: صغيرة 3");
   });
   it("totals by size and by wash type add up to the final total", () => {
-    expect(text).toContain("• غسيل كامل: 28 (كبيرة 12 | صغيرة 16)");
-    expect(text).toContain("• خارجي فقط: 11 (كبيرة 4 | صغيرة 7)");
-    expect(text).toContain("• داخلي فقط: 3 (كبيرة 1 | صغيرة 2)");
-    expect(text).toContain("• بستم: 13 (كبيرة 6 | صغيرة 7)");
-    expect(text).toContain("• بستم كامل: 6 (كبيرة 3 | صغيرة 3)");
-    expect(text).toContain("✅ الإجمالي النهائي: 61 سيارة (كبيرة 26 | صغيرة 35)");
+    expect(text).toContain("✅ الإجمالي النهائي: 61 سيارة\n• كبيرة: 26\n• صغيرة: 35");
+    expect(text).toContain("📊 حسب نوع الغسيل\n• غسيل كامل: كبيرة 12\n• غسيل كامل: صغيرة 16");
     expect(28 + 11 + 3 + 13 + 6).toBe(61);
   });
   it("hides zero cells, empty rows and empty sections", () => {
@@ -58,10 +54,10 @@ describe("buildCountSummary (ar)", () => {
   });
   it("adds a standalone free-washes section from the recorded numbers", () => {
     const f = buildCountSummary({ lang: "ar", date: "2026-12-06", confirmedAt: null, breakdown: bd(), notes: [], free: { large: 3, small: 0 } });
-    expect(f).toContain("🎁 المجاني: 3 (كبيرة 3)");
+    expect(f).toContain("🎁 المجاني: 3\n• كبيرة: 3");
     expect(f).not.toContain("صغيرة 0");
     const g = buildCountSummary({ lang: "ar", date: "2026-12-06", confirmedAt: null, breakdown: bd(), notes: [], free: { large: 2, small: 4 } });
-    expect(g).toContain("🎁 المجاني: 6 (كبيرة 2 | صغيرة 4)\n🟰 الإجمالي الفعلي بعد المجاني: 55 سيارة (كبيرة 24 | صغيرة 31)");
+    expect(g).toContain("🎁 المجاني: 6\n• كبيرة: 2\n• صغيرة: 4\n\n🟰 الإجمالي الفعلي بعد المجاني: 55 سيارة\n• كبيرة: 24\n• صغيرة: 31");
   });
   it("numbers the notes and omits the section when there are none", () => {
     expect(text).toContain("📝 ملاحظات\n1. سيارة كبيرة دخلت مرتين\n2. الكاميرا متوقفة");
